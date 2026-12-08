@@ -46,7 +46,7 @@ Releases处自行下载
 ```
 栀子花/
 ├── minglun-mobile/        App 工程
-├── design-studio/         画板：拖拽排 UI 的小工具，双击 index.html 就能用
+├── design-studio/         设计工具：画板（拖拽排版）+ 真机预览（在真 App 上改令牌）
 ├── _archive/              归档：不再参与开发但没删的东西
 ├── 使用说明.md             给用户的说明书
 ├── 目录结构.md             工程结构与构建须知

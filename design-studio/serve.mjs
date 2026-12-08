@@ -1,0 +1,82 @@
+// 本地静态服务器：把「构建好的 App」和「设计工具」放在同一个来源下，
+// 这样预览页才能读到 iframe 里的 DOM、把令牌注进去，求解器也能正常加载。
+//
+//   node design-studio/serve.mjs
+//   → http://127.0.0.1:4180/          真机预览（App 本体）
+//   → http://127.0.0.1:4180/design/   画板（拖拽排版）
+//   → http://127.0.0.1:4180/design/app.html  真机 + 设计面板
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { extname, join, resolve, sep } from "node:path";
+
+const HERE = import.meta.dirname;
+const ROOT = resolve(HERE, "..");
+const APP_DIR = join(ROOT, "minglun-mobile", "dist");
+const DESIGN_DIR = HERE;
+const PORT = Number(process.env.PORT || 4180);
+
+if (!existsSync(join(APP_DIR, "index.html"))) {
+  console.error("找不到 minglun-mobile/dist/index.html");
+  console.error("先构建一次：cd minglun-mobile && npm run build");
+  process.exit(1);
+}
+
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".mjs": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".wasm": "application/wasm",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
+  ".woff2": "font/woff2",
+  ".map": "application/json; charset=utf-8"
+};
+
+const server = createServer(async (req, res) => {
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(req.url, "http://local").pathname);
+  } catch {
+    res.writeHead(400).end("bad url");
+    return;
+  }
+
+  let base = APP_DIR;
+  let rel = pathname;
+  if (pathname === "/design" || pathname.startsWith("/design/")) {
+    base = DESIGN_DIR;
+    rel = pathname.slice("/design".length) || "/";
+  }
+  if (rel === "/" || rel === "") rel = "/index.html";
+
+  const file = join(base, rel);
+  if (!file.startsWith(base + sep)) {
+    res.writeHead(403).end("forbidden");
+    return;
+  }
+
+  try {
+    const body = await readFile(file);
+    res.writeHead(200, {
+      "content-type": MIME[extname(file).toLowerCase()] || "application/octet-stream",
+      "cache-control": "no-cache"
+    });
+    res.end(body);
+  } catch {
+    res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+    res.end("404 " + rel);
+  }
+});
+
+server.listen(PORT, "127.0.0.1", () => {
+  console.log("真机预览  http://127.0.0.1:" + PORT + "/design/app.html");
+  console.log("画板      http://127.0.0.1:" + PORT + "/design/");
+  console.log("App 本体  http://127.0.0.1:" + PORT + "/");
+  console.log("（Ctrl+C 结束）");
+});

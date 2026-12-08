@@ -1000,6 +1000,7 @@
       return download((doc.name || "画板") + ".html", exportHTML(), "text/html;charset=utf-8");
     }
     if (name === "exportPng") return exportPng();
+    if (name === "live") return window.open("app.html", "_blank");
   }
 
   /* ---------- 启动 ---------- */
