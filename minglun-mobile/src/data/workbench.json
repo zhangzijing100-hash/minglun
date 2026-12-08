@@ -2,7 +2,7 @@
   "schemaVersion": "4.1",
   "id": "workbench.main",
   "version": "apk-2.0.8-30598-2026.07.17.2",
-  "updatedAt": "2026-12-08T14:32:57.313Z",
+  "updatedAt": "2026-12-08T14:40:25.953Z",
   "dataSource": {
     "sourceId": "drc-aligames-2.0.8-30598-runtime-package-20260717",
     "kind": "android-runtime-bny",
@@ -32439,6 +32439,16 @@
       ],
       "perRankGains": [
         {
+          "sourceAttributeId": "source.global.hp",
+          "valueKind": "percent",
+          "value": 0.25
+        },
+        {
+          "sourceAttributeId": "source.global.spirit",
+          "valueKind": "percent",
+          "value": 0.25
+        },
+        {
           "sourceAttributeId": "source.fate-value",
           "valueKind": "flat",
           "value": 30
@@ -32485,6 +32495,16 @@
         }
       ],
       "perRankGains": [
+        {
+          "sourceAttributeId": "source.global.magic-defense",
+          "valueKind": "percent",
+          "value": 1
+        },
+        {
+          "sourceAttributeId": "source.global.water",
+          "valueKind": "percent",
+          "value": 0.5
+        },
         {
           "sourceAttributeId": "source.fate-value",
           "valueKind": "flat",
@@ -32536,6 +32556,16 @@
         }
       ],
       "perRankGains": [
+        {
+          "sourceAttributeId": "source.global.physical-defense",
+          "valueKind": "percent",
+          "value": 1.5
+        },
+        {
+          "sourceAttributeId": "source.global.water",
+          "valueKind": "percent",
+          "value": 0.75
+        },
         {
           "sourceAttributeId": "source.fate-value",
           "valueKind": "flat",
@@ -32591,6 +32621,16 @@
         }
       ],
       "perRankGains": [
+        {
+          "sourceAttributeId": "source.global.attack",
+          "valueKind": "percent",
+          "value": 1
+        },
+        {
+          "sourceAttributeId": "source.global.wind",
+          "valueKind": "percent",
+          "value": 1
+        },
         {
           "sourceAttributeId": "source.fate-value",
           "valueKind": "flat",
@@ -32651,6 +32691,16 @@
       ],
       "perRankGains": [
         {
+          "sourceAttributeId": "source.global.hp",
+          "valueKind": "percent",
+          "value": 1.25
+        },
+        {
+          "sourceAttributeId": "source.global.earth",
+          "valueKind": "percent",
+          "value": 1.25
+        },
+        {
           "sourceAttributeId": "source.fate-value",
           "valueKind": "flat",
           "value": 225
@@ -32693,6 +32743,16 @@
         }
       ],
       "perRankGains": [
+        {
+          "sourceAttributeId": "source.global.magic-defense",
+          "valueKind": "percent",
+          "value": 0.5
+        },
+        {
+          "sourceAttributeId": "source.global.wind",
+          "valueKind": "percent",
+          "value": 0.25
+        },
         {
           "sourceAttributeId": "source.fate-value",
           "valueKind": "flat",
@@ -32740,6 +32800,16 @@
         }
       ],
       "perRankGains": [
+        {
+          "sourceAttributeId": "source.global.physical-defense",
+          "valueKind": "percent",
+          "value": 1
+        },
+        {
+          "sourceAttributeId": "source.global.water",
+          "valueKind": "percent",
+          "value": 0.5
+        },
         {
           "sourceAttributeId": "source.fate-value",
           "valueKind": "flat",
@@ -32791,6 +32861,16 @@
         }
       ],
       "perRankGains": [
+        {
+          "sourceAttributeId": "source.global.attack",
+          "valueKind": "percent",
+          "value": 0.75
+        },
+        {
+          "sourceAttributeId": "source.global.fire",
+          "valueKind": "percent",
+          "value": 0.75
+        },
         {
           "sourceAttributeId": "source.fate-value",
           "valueKind": "flat",
@@ -32846,6 +32926,16 @@
         }
       ],
       "perRankGains": [
+        {
+          "sourceAttributeId": "source.global.hp",
+          "valueKind": "percent",
+          "value": 1
+        },
+        {
+          "sourceAttributeId": "source.global.earth",
+          "valueKind": "percent",
+          "value": 1.25
+        },
         {
           "sourceAttributeId": "source.fate-value",
           "valueKind": "flat",
@@ -32906,6 +32996,16 @@
       ],
       "perRankGains": [
         {
+          "sourceAttributeId": "source.global.magic-defense",
+          "valueKind": "percent",
+          "value": 2.5
+        },
+        {
+          "sourceAttributeId": "source.global.earth",
+          "valueKind": "percent",
+          "value": 1.25
+        },
+        {
           "sourceAttributeId": "source.fate-value",
           "valueKind": "flat",
           "value": 225
@@ -32954,6 +33054,21 @@
         }
       ],
       "perRankGains": [
+        {
+          "sourceAttributeId": "source.global.hp",
+          "valueKind": "percent",
+          "value": 0.5
+        },
+        {
+          "sourceAttributeId": "source.global.spirit",
+          "valueKind": "percent",
+          "value": 0.25
+        },
+        {
+          "sourceAttributeId": "source.global.all-element",
+          "valueKind": "percent",
+          "value": 0.2
+        },
         {
           "sourceAttributeId": "source.fate-value",
           "valueKind": "flat",
@@ -33007,6 +33122,21 @@
         }
       ],
       "perRankGains": [
+        {
+          "sourceAttributeId": "source.global.hp",
+          "valueKind": "percent",
+          "value": 0.75
+        },
+        {
+          "sourceAttributeId": "source.global.wind",
+          "valueKind": "percent",
+          "value": 0.5
+        },
+        {
+          "sourceAttributeId": "source.global.all-element",
+          "valueKind": "percent",
+          "value": 0.3
+        },
         {
           "sourceAttributeId": "source.fate-value",
           "valueKind": "flat",
@@ -33064,6 +33194,21 @@
         }
       ],
       "perRankGains": [
+        {
+          "sourceAttributeId": "source.global.hp",
+          "valueKind": "percent",
+          "value": 1
+        },
+        {
+          "sourceAttributeId": "source.global.water",
+          "valueKind": "percent",
+          "value": 0.75
+        },
+        {
+          "sourceAttributeId": "source.global.all-element",
+          "valueKind": "percent",
+          "value": 0.4
+        },
         {
           "sourceAttributeId": "source.fate-value",
           "valueKind": "flat",
@@ -33125,6 +33270,21 @@
         }
       ],
       "perRankGains": [
+        {
+          "sourceAttributeId": "source.global.hp",
+          "valueKind": "percent",
+          "value": 1.25
+        },
+        {
+          "sourceAttributeId": "source.global.earth",
+          "valueKind": "percent",
+          "value": 1
+        },
+        {
+          "sourceAttributeId": "source.global.all-element",
+          "valueKind": "percent",
+          "value": 0.5
+        },
         {
           "sourceAttributeId": "source.fate-value",
           "valueKind": "flat",
@@ -33190,6 +33350,21 @@
         }
       ],
       "perRankGains": [
+        {
+          "sourceAttributeId": "source.global.hp",
+          "valueKind": "percent",
+          "value": 1.5
+        },
+        {
+          "sourceAttributeId": "source.global.fire",
+          "valueKind": "percent",
+          "value": 1.25
+        },
+        {
+          "sourceAttributeId": "source.global.all-element",
+          "valueKind": "percent",
+          "value": 0.6
+        },
         {
           "sourceAttributeId": "source.fate-value",
           "valueKind": "flat",

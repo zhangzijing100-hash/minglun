@@ -1025,6 +1025,40 @@ function SettingsScreen({ profiles, saveProfile, loadProfile, deleteProfile, exp
   );
 }
 
+// 收益/阶的换算基准（从官方 490 张盘里反推：绝大多数盘都落在这些整数上）
+const RANK_UNIT = {
+  "source.global.hp": 12000,
+  "source.global.attack": 1000,
+  "source.global.physical-defense": 500,
+  "source.global.magic-defense": 500,
+  "source.global.fire": 80,
+  "source.global.wind": 80,
+  "source.global.water": 80,
+  "source.global.earth": 80,
+  "source.global.spirit": 80
+};
+
+// 按规律生成收益/阶：基础属性与元素按基准折算成百分比，
+// 全元素 = 0.1 ×（成员数+1），命轮值原样重复一条。
+function autoRankGains(gains, memberCount) {
+  const out = [];
+  for (const g of gains) {
+    if (g.valueKind !== "flat" || !g.value) continue;
+    if (g.sourceAttributeId === FATE_VALUE_SOURCE_ID) {
+      out.push({ sourceAttributeId: g.sourceAttributeId, valueKind: "flat", value: g.value });
+    } else if (g.sourceAttributeId === "source.global.all-element") {
+      out.push({ sourceAttributeId: g.sourceAttributeId, valueKind: "percent", value: Math.round((memberCount + 1) * 10) / 100 });
+    } else if (RANK_UNIT[g.sourceAttributeId]) {
+      out.push({
+        sourceAttributeId: g.sourceAttributeId,
+        valueKind: "percent",
+        value: Math.round((g.value / RANK_UNIT[g.sourceAttributeId]) * 100) / 100
+      });
+    }
+  }
+  return out;
+}
+
 function DevScreen({ workbench, setWorkbench, onBack, notify }) {
   const [section, setSection] = useState("global"); // global | chars | wheels
   const [showAddWheel, setShowAddWheel] = useState(false);
@@ -1091,7 +1125,7 @@ function DevScreen({ workbench, setWorkbench, onBack, notify }) {
     ];
     const rank = draft.perRankGains.length
       ? draft.perRankGains
-      : [{ sourceAttributeId: FATE_VALUE_SOURCE_ID, valueKind: "flat", value: Number(draft.fateValue) || 0 }];
+      : autoRankGains(gains, draft.memberIds.length);
     const wheel = {
       id: "fate-wheel.custom." + uid().slice(0, 8),
       gameEntryId: 0,
