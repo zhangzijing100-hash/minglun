@@ -7,7 +7,6 @@
 
   var STORE = "zhizihua-token-overrides-v1";
   var TEXT_STORE = "zhizihua-text-overrides-v1";
-  var STYLE_STORE = "zhizihua-style-overrides-v1";
 
   var TOKENS = [
     { group: "表面", items: [
@@ -62,12 +61,6 @@
   var activeScreen = "goal";
 
   function $(id) { return document.getElementById(id); }
-
-  function esc(s) {
-    return String(s == null ? "" : s)
-      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
 
   function toast(msg) {
     toastEl.textContent = msg;
@@ -245,17 +238,12 @@
     var d = docOf();
     if (!d || !d.defaultView) return;
     applyTextOverrides();
-    applyStyleOverrides();
     var Obs = d.defaultView.MutationObserver;
     if (!Obs) return;
     if (textObs) { try { textObs.disconnect(); } catch (e) { /* 老文档已死 */ } }
     textObs = new Obs(function () {
       clearTimeout(textTimer);
-      textTimer = setTimeout(function () {
-        applyTextOverrides();
-        applyStyleOverrides();
-        if (selEl && !selEl.isConnected) { selEl = null; selKey = null; buildPanel(); }
-      }, 80);
+      textTimer = setTimeout(applyTextOverrides, 80);
     });
     textObs.observe(d.body || d.documentElement, { childList: true, subtree: true, characterData: true });
   }
@@ -362,223 +350,7 @@
     );
   }
 
-  /* ---------- 元素：选中、拖动、改样式 ---------- */
-  var editMode = false;
-  var selEl = null;
-  var selKey = null;
-  var drag = null;
-
-  function styleStore() {
-    try {
-      var raw = localStorage.getItem(STYLE_STORE);
-      var o = raw ? JSON.parse(raw) : {};
-      return o && typeof o === "object" ? o : {};
-    } catch (e) { return {}; }
-  }
-  function saveStyles(o) {
-    try { localStorage.setItem(STYLE_STORE, JSON.stringify(o)); } catch (e) { /* 忽略 */ }
-  }
-  function styleCount() { return Object.keys(styleStore()).length; }
-
-  function styleText(s) {
-    var out = [];
-    if (s.dx || s.dy) out.push("transform:translate(" + (s.dx || 0) + "px," + (s.dy || 0) + "px)");
-    if (s.width) out.push("width:" + s.width + "px");
-    if (s.height) out.push("height:" + s.height + "px");
-    if (s.fontSize) out.push("font-size:" + s.fontSize + "px");
-    if (s.fontWeight) out.push("font-weight:" + s.fontWeight);
-    if (s.color) out.push("color:" + s.color);
-    if (s.background) out.push("background:" + s.background);
-    if (s.borderRadius != null && s.borderRadius !== "") out.push("border-radius:" + s.borderRadius + "px");
-    if (s.padding) out.push("padding:" + s.padding + "px");
-    if (s.opacity != null && s.opacity !== "") out.push("opacity:" + s.opacity);
-    if (s.letterSpacing || s.letterSpacing === 0) out.push("letter-spacing:" + s.letterSpacing + "px");
-    return out;
-  }
-
-  function applyOne(el, rec) {
-    var css = (rec.base ? rec.base.replace(/;+$/, "") + ";" : "") + styleText(rec.s).join(";");
-    if ((el.getAttribute("style") || "") !== css) el.setAttribute("style", css);
-  }
-
-  function applyStyleOverrides() {
-    var d = docOf();
-    if (!d) return;
-    var root = d.querySelector("#root");
-    if (!root) return;
-    var store = styleStore();
-    Object.keys(store).forEach(function (key) {
-      var el = elementAtPath(root, key);
-      if (el) applyOne(el, store[key]);
-    });
-  }
-
-  function seedStyle(el) {
-    var win = el.ownerDocument.defaultView;
-    var cs = win.getComputedStyle(el);
-    return {
-      fontSize: Math.round(parseFloat(cs.fontSize) * 10) / 10,
-      fontWeight: Number(cs.fontWeight) || 400,
-      color: normalizeHex(cs.color),
-      background: cs.backgroundColor === "rgba(0, 0, 0, 0)" ? "" : normalizeHex(cs.backgroundColor),
-      borderRadius: Math.round(parseFloat(cs.borderTopLeftRadius) || 0),
-      padding: Math.round(parseFloat(cs.paddingTop) || 0),
-      opacity: Math.round(Number(cs.opacity) * 100) / 100,
-      dx: 0, dy: 0
-    };
-  }
-
-  function selectElement(el) {
-    if (selEl && selEl.removeAttribute) selEl.removeAttribute("data-dh-sel");
-    selEl = el || null;
-    var d = docOf();
-    if (!selEl) { selKey = null; buildPanel(); return; }
-    var root = d.querySelector("#root");
-    selKey = pathKey(selEl, root);
-    selEl.setAttribute("data-dh-sel", "1");
-    var store = styleStore();
-    if (!store[selKey]) {
-      store[selKey] = {
-        base: selEl.getAttribute("style") || "",
-        tag: selEl.tagName.toLowerCase() + (typeof selEl.className === "string" && selEl.className.trim() ? "." + selEl.className.trim().split(/\s+/).slice(0, 3).join(".") : ""),
-        s: seedStyle(selEl)
-      };
-      saveStyles(store);
-    }
-    buildPanel();
-  }
-
-  function setEditMode(on) {
-    editMode = on;
-    var d = docOf();
-    if (d) {
-      var style = d.getElementById("dh-edit-style");
-      if (on) {
-        if (!style) {
-          style = d.createElement("style");
-          style.id = "dh-edit-style";
-          style.textContent =
-            "#root * { cursor: crosshair !important; }\n" +
-            "[data-dh-sel] { outline: 2px solid #0A84FF !important; outline-offset: 1px; }\n" +
-            "#root *:hover { outline: 1px dashed rgba(10,132,255,.5); outline-offset: 1px; }";
-          d.head.appendChild(style);
-        }
-        d.addEventListener("pointerdown", onEditPointerDown, true);
-        d.addEventListener("click", blockClick, true);
-      } else {
-        if (style) style.remove();
-        d.removeEventListener("pointerdown", onEditPointerDown, true);
-        d.removeEventListener("click", blockClick, true);
-        selectElement(null);
-      }
-    }
-    if (on && textMode) setTextMode(false);
-    buildPanel();
-    toast(on ? "点手机里任意元素就能选中、拖动" : "已退出编辑模式");
-  }
-
-  function blockClick(ev) {
-    if (!editMode) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-  }
-
-  function onEditPointerDown(ev) {
-    if (!editMode) return;
-    var d = docOf();
-    var el = ev.target;
-    if (!el || el === d.body || el === d.documentElement) return;
-    ev.preventDefault();
-    ev.stopPropagation();
-
-    if (!selEl || selEl !== el) {
-      selectElement(el);
-    }
-    var rec = styleStore()[selKey];
-    if (!rec) return;
-    drag = {
-      el: el,
-      key: selKey,
-      sx: ev.clientX,
-      sy: ev.clientY,
-      dx0: rec.s.dx || 0,
-      dy0: rec.s.dy || 0
-    };
-    try { el.setPointerCapture(ev.pointerId); } catch (e) { /* 老浏览器 */ }
-    el.addEventListener("pointermove", onDragMove);
-    el.addEventListener("pointerup", onDragEnd);
-    el.addEventListener("pointercancel", onDragEnd);
-  }
-
-  function onDragMove(ev) {
-    if (!drag) return;
-    var store = styleStore();
-    var rec = store[drag.key];
-    if (!rec) return;
-    rec.s.dx = Math.round(drag.dx0 + (ev.clientX - drag.sx));
-    rec.s.dy = Math.round(drag.dy0 + (ev.clientY - drag.sy));
-    applyOne(drag.el, rec);
-    saveStyles(store);
-    var xIn = panel.querySelector('[data-elprop="dx"]');
-    var yIn = panel.querySelector('[data-elprop="dy"]');
-    if (xIn) xIn.value = rec.s.dx;
-    if (yIn) yIn.value = rec.s.dy;
-  }
-
-  function onDragEnd() {
-    if (!drag) return;
-    drag.el.removeEventListener("pointermove", onDragMove);
-    drag.el.removeEventListener("pointerup", onDragEnd);
-    drag.el.removeEventListener("pointercancel", onDragEnd);
-    drag = null;
-    buildPanel();
-  }
-
-  function updateElStyle(prop, raw) {
-    var store = styleStore();
-    var rec = store[selKey];
-    if (!rec) return;
-    if (prop === "color" || prop === "background") {
-      rec.s[prop] = String(raw).toLowerCase();
-    } else {
-      var n = Number(raw);
-      if (!isFinite(n)) return;
-      rec.s[prop] = n;
-    }
-    saveStyles(store);
-    if (selEl) applyOne(selEl, rec);
-  }
-
-  function resetElement() {
-    var store = styleStore();
-    if (!store[selKey]) return;
-    delete store[selKey];
-    saveStyles(store);
-    var d = docOf();
-    var root = d.querySelector("#root");
-    var el = elementAtPath(root, selKey);
-    if (el && el.getAttribute) el.removeAttribute("style");
-    selectElement(null);
-    toast("已复位这个元素");
-  }
-
-  function exportStyles() {
-    var store = styleStore();
-    var keys = Object.keys(store);
-    var list = keys.map(function (k) {
-      var r = store[k];
-      return { path: k, tag: r.tag || "", style: styleText(r.s).join("; ") };
-    }).filter(function (x) { return x.style; });
-    if (!list.length) {
-      openSheet("还没有改过元素样式", "开着「编辑元素」，选中一个元素改点东西，这里就会有内容。", "[]");
-      return;
-    }
-    openSheet(
-      "改过的元素（" + list.length + " 个）",
-      "把这个发我，我按 tag 找对应的 JSX 写成 class 或内联样式。",
-      JSON.stringify(list, null, 2)
-    );
-  }  /* ---------- 屏幕切换 ---------- */
+  /* ---------- 屏幕切换 ---------- */
   function clickDeep(selector, index) {
     var d = docOf();
     if (!d) return false;
@@ -626,52 +398,6 @@
   }
 
   /* ---------- 面板 ---------- */
-  function inpH(prop, value, ph, step) {
-    return '<input class="inp" type="number"' + (step ? ' step="' + step + '"' : "") +
-      ' data-elprop="' + prop + '" value="' + (value == null || value === "" ? "" : value) +
-      '" placeholder="' + (ph || "") + '" />';
-  }
-
-  function elSectionHTML() {
-    var h = [];
-    h.push('<div class="sec"><h3>编辑元素</h3>');
-    h.push('<div class="row"><span class="nm">模式</span><div class="seg" data-seg="editmode">' +
-      '<button data-v="on" class="' + (editMode ? "on" : "") + '">开</button>' +
-      '<button data-v="off" class="' + (editMode ? "" : "on") + '">关</button></div></div>');
-    h.push('<div class="row"><span class="nm">已改</span><span class="val">' + styleCount() + " 个</span></div>");
-
-    if (editMode && selEl && selKey) {
-      var rec = styleStore()[selKey] || { s: {} };
-      var s = rec.s || {};
-      var op = s.opacity == null ? 1 : s.opacity;
-      h.push('<div class="row"><span class="nm">选中</span><code class="tag">' + esc(rec.tag || "") + "</code></div>");
-      h.push('<div class="row"><span class="nm">位移</span><div class="pair">' +
-        inpH("dx", s.dx == null ? 0 : s.dx) + inpH("dy", s.dy == null ? 0 : s.dy) + "</div></div>");
-      h.push('<div class="row"><span class="nm">宽 / 高</span><div class="pair">' +
-        inpH("width", s.width, "auto") + inpH("height", s.height, "auto") + "</div></div>");
-      h.push('<div class="row"><span class="nm">字号</span>' + inpH("fontSize", s.fontSize, "", "0.5") + "</div>");
-      h.push('<div class="row"><span class="nm">字重</span>' + inpH("fontWeight", s.fontWeight, "", "100") + "</div>");
-      h.push('<div class="row"><span class="nm">颜色</span>' +
-        '<input type="color" data-elprop="color" value="' + (s.color || "#F5F5F7") + '" />' +
-        "<code>" + (s.color || "").toUpperCase() + "</code></div>");
-      h.push('<div class="row"><span class="nm">背景</span>' +
-        '<input type="color" data-elprop="background" value="' + (s.background || "#1C1C1E") + '" />' +
-        "<code>" + (s.background ? s.background.toUpperCase() : "无") + "</code></div>");
-      h.push('<div class="row"><span class="nm">圆角</span>' + inpH("borderRadius", s.borderRadius) + "</div>");
-      h.push('<div class="row"><span class="nm">内边距</span>' + inpH("padding", s.padding) + "</div>");
-      h.push('<div class="row"><span class="nm">不透明</span>' +
-        '<input type="range" min="0" max="1" step="0.02" data-elprop="opacity" value="' + op + '" />' +
-        '<span class="val">' + Math.round(op * 100) + "%</span></div>");
-      h.push('<div class="row"><button class="btn" data-op="elReset">复位此元素</button>' +
-        '<button class="btn" data-op="elExport">导出元素</button></div>');
-      h.push('<p class="tip-line">直接在手机上拖它就能移动；方向键 1px 微调。</p>');
-    } else if (editMode) {
-      h.push('<p class="tip-line">点手机里任意元素选中它，然后拖 / 改右边数值。</p>');
-    }
-    h.push("</div>");
-    return h.join("");
-  }
-
   function buildPanel() {
     var h = [];
     h.push('<div class="sec"><h3>文案</h3>' +
@@ -683,7 +409,6 @@
       '<button class="btn" data-op="textClear">清除</button></div>' +
       '<p class="tip-line">开着的时候，手机里点任意一行字直接改；这时按钮点不动，改完记得关掉。</p>' +
       "</div>");
-    h.push(elSectionHTML());
     TOKENS.forEach(function (grp) {
       h.push('<div class="sec"><h3>' + grp.group + "</h3>");
       grp.items.forEach(function (it) {
@@ -722,36 +447,11 @@
       toast("已清除文案改动");
       return;
     }
-    if (op === "elReset") return resetElement();
-    if (op === "elExport") return exportStyles();
     var seg = btn.parentElement;
-    if (!seg || !seg.classList || !seg.classList.contains("seg")) return;
-    var which = seg.getAttribute("data-seg");
-    if (which === "textmode") {
-      var on = btn.getAttribute("data-v") === "on";
-      if (on && editMode) setEditMode(false);
-      setTextMode(on);
-    } else if (which === "editmode") {
-      var on2 = btn.getAttribute("data-v") === "on";
-      if (on2 && textMode) setTextMode(false);
-      setEditMode(on2);
+    if (seg && seg.classList && seg.classList.contains("seg") &&
+        seg.getAttribute("data-seg") === "textmode") {
+      setTextMode(btn.getAttribute("data-v") === "on");
     }
-  }
-
-  function onElInput(ev) {
-    var t = ev.target;
-    var prop = t.getAttribute("data-elprop");
-    if (!prop) return false;
-    if (prop === "opacity") {
-      var span = t.parentElement.querySelector(".val");
-      if (span) span.textContent = Math.round(Number(t.value) * 100) + "%";
-    }
-    if (prop === "color" || prop === "background") {
-      var code = t.parentElement.querySelector("code");
-      if (code) code.textContent = String(t.value).toUpperCase();
-    }
-    updateElStyle(prop, t.value);
-    return true;
   }
 
   function normalizeHex(v) {
@@ -779,7 +479,6 @@
   }
 
   function onPanelInput(ev) {
-    if (onElInput(ev)) return;
     var t = ev.target;
     var role = t.getAttribute("data-role");
     if (!role) return;
@@ -922,31 +621,6 @@
     buildPanel();
     paintScreens();
     if (textMode) setTextMode(true);
-    if (editMode) setEditMode(true);
-    bindFrameKeys();
-  }
-
-  // 方向键微调要在 iframe 里也生效（点过手机后焦点在 iframe 内）
-  function bindFrameKeys() {
-    var d = docOf();
-    if (!d || d.__dhKeys) return;
-    d.__dhKeys = true;
-    d.addEventListener("keydown", function (ev) {
-      if (!editMode || !selEl) return;
-      var step = ev.shiftKey ? 10 : 1;
-      var map = { ArrowLeft: ["dx", -1], ArrowRight: ["dx", 1], ArrowUp: ["dy", -1], ArrowDown: ["dy", 1] };
-      var hit = map[ev.key];
-      if (!hit) return;
-      ev.preventDefault();
-      var store = styleStore();
-      var rec = store[selKey];
-      if (!rec) return;
-      rec.s[hit[0]] = (rec.s[hit[0]] || 0) + hit[1] * step;
-      saveStyles(store);
-      if (selEl) applyOne(selEl, rec);
-      var inp = panel.querySelector('[data-elprop="' + hit[0] + '"]');
-      if (inp) inp.value = rec.s[hit[0]];
-    });
   }
 
   function appReady() {
@@ -1064,21 +738,7 @@
       },
       applyTexts: applyTextOverrides,
       mode: function (on) { setTextMode(on); return textMode; },
-      exportTexts: exportTexts,
-      edit: function (on) { setEditMode(on); return editMode; },
-      pick: function (sel) {
-        var d = docOf();
-        var el = d && d.querySelector(sel);
-        if (!el) return null;
-        selectElement(el);
-        return selKey;
-      },
-      setProp: function (p, v) { updateElStyle(p, v); return styleStore()[selKey]; },
-      elStyle: function () { return selEl ? selEl.getAttribute("style") : null; },
-      elComputed: function (p) {
-        return selEl ? selEl.ownerDocument.defaultView.getComputedStyle(selEl).getPropertyValue(p) : null;
-      },
-      styles: styleStore
+      exportTexts: exportTexts
     };
   }
 
