@@ -9,12 +9,19 @@
 
 ## 一、真机预览（改真 App 的 UI）
 
+**最简单：双击 `design-studio/真机预览.bat`** —— 它会自己检查、缺构建就构建一次、起服务器、开浏览器。
+
+手动的话：
+
 ```bash
 cd minglun-mobile && npm run build      # 先构建一次
-cd .. && node design-studio/serve.mjs
+cd .. && node design-studio/serve.mjs --open
 ```
 
-然后打开 <http://127.0.0.1:4180/design/app.html>
+然后浏览器打开 <http://127.0.0.1:4180/design/app.html>（端口被占会自动往上加）。
+
+> `app.html` **不能双击打开**。双击是 `file://`，浏览器不允许一个页面读另一个本地页面的样式，
+> 手机里就装不进 App。双击会看到一张说明卡，按上面的三步做就行。
 
 - 手机里就是**构建出来的真 App**：五个页面、设置、开发者模式全都在，**求解是真算的**（HiGHS 在 Web Worker 里跑）。
 - 顶部 `目标 / 基础 / 资源 / 求解 / 历史 / 设置` 可以直接切屏；手机里也能直接点。

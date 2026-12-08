@@ -8,6 +8,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { spawn } from "node:child_process";
 import { extname, join, resolve, sep } from "node:path";
 
 const HERE = import.meta.dirname;
@@ -38,8 +39,7 @@ const MIME = {
   ".map": "application/json; charset=utf-8"
 };
 
-const server = createServer(async (req, res) => {
-  let pathname;
+const server = createServer(async (req, res) => {  let pathname;
   try {
     pathname = decodeURIComponent(new URL(req.url, "http://local").pathname);
   } catch {
@@ -74,9 +74,45 @@ const server = createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, "127.0.0.1", () => {
-  console.log("真机预览  http://127.0.0.1:" + PORT + "/design/app.html");
-  console.log("画板      http://127.0.0.1:" + PORT + "/design/");
-  console.log("App 本体  http://127.0.0.1:" + PORT + "/");
-  console.log("（Ctrl+C 结束）");
-});
+let port = PORT;
+let tries = 0;
+
+function openBrowser(url) {
+  const p = process.platform;
+  const cmd = p === "win32" ? "cmd" : p === "darwin" ? "open" : "xdg-open";
+  const args = p === "win32" ? ["/c", "start", "", url] : [url];
+  try {
+    spawn(cmd, args, { stdio: "ignore", detached: true }).unref();
+  } catch {
+    /* 打不开就让用户自己点链接 */
+  }
+}
+
+function listen() {
+  server.once("error", (err) => {
+    if (err.code === "EADDRINUSE" && tries < 10) {
+      tries += 1;
+      port += 1;
+      setTimeout(listen, 60);
+    } else {
+      console.error("起不来：", err.message);
+      process.exit(1);
+    }
+  });
+  server.listen(port, "127.0.0.1", () => {
+    const live = "http://127.0.0.1:" + port + "/design/app.html";
+    console.log("真机预览  " + live);
+    console.log("画板      http://127.0.0.1:" + port + "/design/");
+    console.log("App 本体  http://127.0.0.1:" + port + "/");
+    console.log("（Ctrl+C 结束）");
+    if (process.argv.includes("--open")) {
+      // 给浏览器一点时间，等上面的日志先打出来
+      setTimeout(() => {
+        openBrowser(live);
+        console.log("（没自动打开的话，手动点上面的地址）");
+      }, 200);
+    }
+  });
+}
+
+listen();

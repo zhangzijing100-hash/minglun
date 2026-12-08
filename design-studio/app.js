@@ -360,7 +360,17 @@
         syncDirty();
         toast("已恢复默认");
       } else if (act === "reload") {
-        frame.contentWindow.location.reload();
+        var help = $("help");
+        if (help) help.hidden = true;
+        var wrap = document.getElementById("deviceWrap");
+        if (wrap) wrap.hidden = false;
+        var hint = document.getElementById("deskHint");
+        if (hint) hint.hidden = false;
+        if (location.protocol === "file:") {
+          showHelp("file");
+        } else {
+          frame.src = "/index.html?t=" + Date.now();
+        }
       } else if (act === "export") {
         openSheet();
       }
@@ -368,13 +378,7 @@
   }
 
   function onFrameReady() {
-    var d = docOf();
-    if (!d) {
-      $("deskHint").innerHTML =
-        "读不到 iframe：请用 <code>node design-studio/serve.mjs</code> 启动后再打开 " +
-        "<code>http://127.0.0.1:4180/design/app.html</code>（file:// 下浏览器禁止跨文档改样式）。";
-      return;
-    }
+    if (!appReady()) { showHelp(location.protocol === "file:" ? "file" : "missing"); return; }
     defaults = {};
     TOKENS.forEach(function (g) {
       g.items.forEach(function (it) {
@@ -387,6 +391,59 @@
     paintScreens();
   }
 
+  function appReady() {
+    var d = docOf();
+    return !!(d && d.querySelector && d.querySelector("#root .app, .app"));
+  }
+
+  function showHelp(kind) {
+    var wrap = document.getElementById("deviceWrap");
+    var hint = document.getElementById("deskHint");
+    if (wrap) wrap.hidden = true;
+    if (hint) hint.hidden = true;
+
+    var why = kind === "file"
+      ? "你是直接双击打开的（<b>file://</b>）。浏览器不允许一个页面读取另一个本地页面，所以手机里装不进 App。"
+      : "没有找到构建好的 App：<b>minglun-mobile/dist/index.html</b> 不存在。";
+
+    var help = $("help");
+    help.hidden = false;
+    help.innerHTML =
+      "<h2>真机预览要先用本地服务器打开</h2>" +
+      "<p>" + why + "</p>" +
+      "<ol>" +
+      "<li>先构建一次 App：<code>cd minglun-mobile &amp;&amp; npm run build</code></li>" +
+      "<li>回到仓库根目录运行：<code>node design-studio/serve.mjs</code></li>" +
+      "<li>浏览器会自动打开 <code>http://127.0.0.1:4180/design/app.html</code></li>" +
+      "</ol>" +
+      '<p class="alt">懒得敲命令：双击 <code>design-studio/真机预览.bat</code>，它会自己构建、起服务器、开浏览器。</p>' +
+      '<div class="acts"><button class="btn" data-help="copy">复制命令</button>' +
+      '<a class="btn primary" href="http://127.0.0.1:4180/design/app.html">已经启动了，打开真机预览</a></div>';
+
+    panel.innerHTML =
+      '<div class="hintbox"><strong>先启动服务器</strong>' +
+      "令牌面板要连上真 App 才会出现。按左边的三步走，或者双击 <code>真机预览.bat</code>。" +
+      "</div>";
+
+    help.addEventListener("click", function (ev) {
+      var b = ev.target.closest ? ev.target.closest("[data-help]") : null;
+      if (!b) return;
+      var text = "node design-studio/serve.mjs";
+      var ok = false;
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        ok = document.execCommand("copy");
+        ta.remove();
+      } catch (e) { ok = false; }
+      if (ok) toast("已复制");
+      else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast("已复制"); });
+      else toast(text);
+    });
+  }
+
   function boot() {
     buildScreens();
     bindBar();
@@ -396,9 +453,12 @@
     window.addEventListener("resize", fit);
     fit();
     setTimeout(fit, 80);
-    if (frame.contentDocument && frame.contentDocument.readyState === "complete") {
-      setTimeout(onFrameReady, 120);
+
+    if (location.protocol === "file:") {
+      showHelp("file");
+      return;
     }
+    frame.src = "/index.html";
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
