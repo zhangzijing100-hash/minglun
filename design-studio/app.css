@@ -155,6 +155,22 @@ button { cursor: pointer; }
 .row .btn { flex: 1; height: 28px; font-size: 12px; }
 .tip-line { margin: 8px 0 0; font-size: 11.5px; line-height: 1.6; color: var(--text-3); }
 
+/* 元素检查器里的输入 */
+.inp {
+  flex: 1; min-width: 0; height: 26px; padding: 0 8px;
+  background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px;
+  color: var(--text); font-size: 12px; text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.inp:focus { outline: 0; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-weak); }
+.inp::placeholder { color: var(--text-3); }
+.pair { display: flex; gap: 6px; flex: 1; min-width: 0; }
+.row code.tag {
+  flex: 1; min-width: 0; font-size: 11px; color: var(--text-2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  text-transform: none;
+}
+
 .hintbox {
   padding: 12px 16px; color: var(--text-3); font-size: 12.5px; line-height: 1.6;
 }
