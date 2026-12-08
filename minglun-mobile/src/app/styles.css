@@ -46,21 +46,21 @@
   --sh-2: 0 10px 28px -16px rgba(0, 0, 0, var(--sh-a));
   --edge: inset 0 1px 0 rgba(255, 255, 255, var(--edge-a));
 
-  /* --- 字体：系统栈，中文落到 Noto Sans CJK / 苹方 --- */
-  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
-          "Inter", system-ui, "PingFang SC", "Noto Sans CJK SC",
+  /* --- 字体：按 UI.md 的栈，中文再落到苹方 / Noto --- */
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+          "PingFang SC", "Inter", system-ui, "Noto Sans CJK SC",
           "Microsoft YaHei", sans-serif;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
 
   --ease: cubic-bezier(.22, 1, .36, 1);
-  --dur: 260ms;
+  --dur: 240ms;
 
   /* --- 可调设计参数：画板 / 预览页直接改这些 --- */
   --hair-a: .12;
   --hair-a-soft: .08;
   --sep-a: .07;
   --edge-a: .06;
-  --sh-a: .08;
+  --sh-a: .06;
   --r-card: 18px;
   --r-panel: calc(var(--r-card) - 2px);
   --r-box: calc(var(--r-card) - 4px);
@@ -73,7 +73,7 @@
   --fs-body: 15px;
   --fs-note: 13px;
   --fs-caption: 12.5px;
-  --glass-blur: 20px;
+  --glass-blur: 16px;
   --glass-sat: 180%;
 
   /* 控件字号：开发者页会更紧凑 */
@@ -132,15 +132,14 @@ textarea:focus-visible, [tabindex]:focus-visible {
   background: rgba(10, 10, 12, .86);
 }
 
-/* 有壁纸：面板换液态玻璃（20px 模糊 + 180% 饱和 + 1px 内高光） */
+/* 有壁纸：面板只用半透色，不做毛玻璃 —— 模糊只留 <15% 面积的位置
+   （底部导航 / 弹层 / 浮标），否则每张卡都在 blur，滚动必掉帧 */
 .app.bg-on .list, .app.bg-on .group, .app.bg-on .wheel-list,
 .app.bg-on .attr-list, .app.bg-on .config, .app.bg-on .frag-groups,
 .app.bg-on .stack > .field-row, .app.bg-on .stack > .switch-row,
 .app.bg-on .result-head, .app.bg-on .history-toolbar, .app.bg-on .solving-panel,
 .app.bg-on .char-card {
-  background-color: rgba(28, 28, 30, .52);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  background-color: rgba(22, 23, 26, .78);
   border-color: rgba(255, 255, 255, .16);
   box-shadow: var(--edge);
 }
@@ -156,7 +155,7 @@ textarea:focus-visible, [tabindex]:focus-visible {
 .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .brand {
   font-size: var(--fs-title); font-weight: 600;
-  letter-spacing: -0.015em; color: var(--label);
+  letter-spacing: -0.02em; color: var(--label);
 }
 .sub {
   font-size: 13px; color: var(--label-2);
@@ -169,15 +168,19 @@ textarea:focus-visible, [tabindex]:focus-visible {
   background: var(--accent-weak); color: var(--accent);
   max-width: 132px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.icon-btn {
-  width: 36px; height: 36px; flex: none;
-  display: inline-flex; align-items: center; justify-content: center;
+/* 顶栏按钮：图标必带文字，不做「神秘图标」 */
+.nav-btn {
+  height: 34px; flex: none;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 0 12px;
   border-radius: var(--r-ctl); border: 1px solid var(--hair);
   background: var(--surf-2); color: var(--label);
-  cursor: pointer; padding: 0;
+  font-size: 13px; font-weight: 500; letter-spacing: 0;
+  cursor: pointer;
   transition: transform var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
-.icon-btn:active { transform: scale(.94); background: var(--surf-3); }
+.nav-btn svg { flex: none; }
+.nav-btn:active { transform: scale(.98); background: var(--surf-3); }
 
 /* ---------- 内容区 ---------- */
 .content {
@@ -195,7 +198,7 @@ textarea:focus-visible, [tabindex]:focus-visible {
 }
 .page-head h1 {
   margin: 0; font-size: var(--fs-display); font-weight: 600;
-  letter-spacing: -0.025em; line-height: 1.1; color: var(--label);
+  letter-spacing: -0.02em; line-height: 1.1; color: var(--label);
 }
 .head-actions { display: flex; gap: 8px; flex: none; }
 
@@ -244,7 +247,7 @@ button.ghost {
   font-size: 14px; font-weight: 500; cursor: pointer;
   transition: transform var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
-button.ghost:active { transform: scale(.97); background: var(--surf-3); }
+button.ghost:active { transform: scale(.98); background: var(--surf-3); }
 button.ghost:disabled { opacity: .38; cursor: default; transform: none; }
 .ghost.block {
   width: 100%; height: 48px; border-radius: var(--r-box);
@@ -360,7 +363,7 @@ input[type="checkbox"] {
               border-color 220ms var(--ease),
               transform 220ms var(--ease);
 }
-input[type="checkbox"]:active { transform: scale(.9); }
+input[type="checkbox"]:active { transform: scale(.94); }
 input[type="checkbox"]:checked {
   background: var(--accent); border-color: var(--accent);
 }
@@ -500,7 +503,7 @@ input::placeholder, textarea::placeholder { color: var(--label-3); }
   transition: background-color 220ms var(--ease), color 220ms var(--ease),
               border-color 220ms var(--ease), transform 220ms var(--ease);
 }
-.fg-chip:active { transform: scale(.97); }
+.fg-chip:active { transform: scale(.98); }
 .fg-chip:has(input:checked) {
   color: var(--label); border-color: var(--accent);
   background: var(--accent-weak);
@@ -521,6 +524,30 @@ input::placeholder, textarea::placeholder { color: var(--label-3); }
 }
 .seg button.on { background: var(--surf-3); color: var(--label); }
 
+/* Bento：少量入口用格子铺开，比一排分段控件更好点、也带说明 */
+.bento {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px; margin: 16px 0 20px;
+}
+.bento-cell {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+  min-height: 70px; padding: 14px 16px;
+  text-align: left;
+  background: var(--surf-1); border: 1px solid var(--hair);
+  border-radius: var(--r-box);
+  color: var(--label); cursor: pointer;
+  transition: transform var(--dur) var(--ease),
+              background-color var(--dur) var(--ease),
+              border-color var(--dur) var(--ease);
+}
+.bento-cell:active { transform: scale(.98); }
+.bento-label { font-size: var(--fs-body); font-weight: 600; letter-spacing: -0.01em; }
+.bento-hint { font-size: var(--fs-caption); color: var(--label-2); letter-spacing: 0; }
+.bento-cell.on {
+  background: var(--accent-weak); border-color: var(--accent);
+}
+.bento-cell.on .bento-hint { color: var(--accent); }
+
 /* ---------- 主按钮 ---------- */
 .solve-btn {
   width: 100%; height: 50px; border: 0; border-radius: var(--r-box);
@@ -528,7 +555,7 @@ input::placeholder, textarea::placeholder { color: var(--label-3); }
   font-size: 17px; font-weight: 600; letter-spacing: -0.01em;
   transition: transform var(--dur) var(--ease), background-color var(--dur) var(--ease);
 }
-.solve-btn:active { transform: scale(.985); background: var(--accent-dim); }
+.solve-btn:active { transform: scale(.98); background: var(--accent-dim); }
 .solve-btn:disabled { opacity: .38; cursor: default; transform: none; }
 .head-actions .solve-btn { flex: 1; height: 34px; font-size: 14px; border-radius: var(--r-ctl); }
 
@@ -562,7 +589,7 @@ input::placeholder, textarea::placeholder { color: var(--label-3); }
 
 .result h2 {
   margin: 28px 0 12px; font-size: calc(var(--fs-display) - 8px); font-weight: 600;
-  letter-spacing: -0.015em; color: var(--label);
+  letter-spacing: -0.02em; color: var(--label);
 }
 .wheel-list { margin-bottom: 16px; }
 .wi-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -601,7 +628,7 @@ input::placeholder, textarea::placeholder { color: var(--label-3); }
   letter-spacing: 0; cursor: pointer;
   transition: color 200ms var(--ease), transform 200ms var(--ease);
 }
-.tabbar button:active { transform: scale(.96); }
+.tabbar button:active { transform: scale(.98); }
 .tabbar button.active { color: var(--accent); }
 
 /* ---------- 历史 ---------- */
@@ -629,17 +656,19 @@ input::placeholder, textarea::placeholder { color: var(--label-3); }
 .dev-screen { --fs-control: 13px; }
 .dev-fab {
   position: fixed; right: 18px; bottom: 76px;
-  width: 52px; height: 52px;
-  display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid var(--hair); border-radius: var(--r-panel);
+  height: 40px; padding: 0 14px;
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--hair); border-radius: 999px;
   background: var(--surf-1-r);
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
-  color: var(--label); cursor: pointer; padding: 0;
+  color: var(--label); cursor: pointer;
+  font-size: 13px; font-weight: 500;
   box-shadow: var(--edge), var(--sh-2); z-index: 50;
   transition: transform var(--dur) var(--ease);
 }
-.dev-fab:active { transform: scale(.94); }
+.dev-fab svg { flex: none; }
+.dev-fab:active { transform: scale(.98); }
 
 .char-card {
   display: flex; flex-direction: column; gap: 10px;
@@ -690,8 +719,8 @@ input::placeholder, textarea::placeholder { color: var(--label-3); }
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 200;
   display: flex; align-items: center; justify-content: center; padding: 28px;
-  background: rgba(0, 0, 0, .58);
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  /* 全屏遮罩不做模糊：它是 100% 面积，模糊交给弹窗本体 */
+  background: rgba(0, 0, 0, .66);
 }
 .modal {
   width: 100%; max-width: 340px; padding: 20px;
@@ -703,7 +732,7 @@ input::placeholder, textarea::placeholder { color: var(--label-3); }
 }
 .modal h3 {
   margin: 0 0 8px; font-size: 20px; font-weight: 600;
-  letter-spacing: -0.015em; color: var(--label);
+  letter-spacing: -0.02em; color: var(--label);
 }
 .modal p {
   margin: 0 0 20px; font-size: 15px; line-height: 1.5; color: var(--label-2);
@@ -716,7 +745,7 @@ input::placeholder, textarea::placeholder { color: var(--label-3); }
   font-size: 15px; font-weight: 600;
   transition: transform var(--dur) var(--ease);
 }
-.danger-btn:active { transform: scale(.97); }
+.danger-btn:active { transform: scale(.98); }
 .reset-list {
   max-height: 240px; overflow-y: auto; margin: 0 0 20px;
   border: 1px solid var(--hair-soft); border-radius: 12px; background: var(--surf-2);
@@ -735,8 +764,7 @@ input::placeholder, textarea::placeholder { color: var(--label-3); }
 .modal-mask {
   position: fixed; inset: 0; z-index: 160;
   display: flex; align-items: center; justify-content: center; padding: 16px;
-  background: rgba(0, 0, 0, .58);
-  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  background: rgba(0, 0, 0, .66);
 }
 .modal-card {
   width: 100%; max-width: 560px; max-height: 86vh; overflow-y: auto;
@@ -753,7 +781,7 @@ input::placeholder, textarea::placeholder { color: var(--label-3); }
   gap: 12px; margin-bottom: 16px;
 }
 .modal-head h2 {
-  font-size: 22px; margin: 0; font-weight: 600; letter-spacing: -0.015em;
+  font-size: 22px; margin: 0; font-weight: 600; letter-spacing: -0.02em;
 }
 .guide-body { display: flex; flex-direction: column; gap: 20px; }
 .guide-h2 {
