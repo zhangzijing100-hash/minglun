@@ -112,7 +112,19 @@
       root.style.setProperty("--accent-weak", rgba(value, 0.16));
       root.style.setProperty("--accent-ring", rgba(value, 0.45));
       root.style.setProperty("--accent-dim", value);
+      // 浅色强调上白字会糊，按亮度自动换深色字
+      root.style.setProperty("--on-accent", luminance(value) > 0.55 ? "#0A0A0C" : "#FFFFFF");
     }
+  }
+
+  function luminance(hex) {
+    var c = hexToRgb(hex);
+    if (!c) return 0;
+    var f = function (v) {
+      v /= 255;
+      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
   }
   function formatFor(key, item, value) {
     if (item.type === "color") return value;
@@ -291,6 +303,7 @@
       var hex = normalizeHex(overrides["--accent"]);
       body += "\n  --accent-weak: " + rgba(hex, 0.16) + ";";
       body += "\n  --accent-ring: " + rgba(hex, 0.45) + ";";
+      body += "\n  --on-accent: " + (luminance(hex) > 0.55 ? "#0A0A0C" : "#FFFFFF") + ";";
     }
     var text = keys.length
       ? head + body + "\n}\n"
