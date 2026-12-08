@@ -2,7 +2,7 @@
   "schemaVersion": "4.1",
   "id": "workbench.main",
   "version": "apk-2.0.8-30598-2026.07.17.2",
-  "updatedAt": "2026-08-14T11:31:06.065Z",
+  "updatedAt": "2026-12-08T14:32:57.313Z",
   "dataSource": {
     "sourceId": "drc-aligames-2.0.8-30598-runtime-package-20260717",
     "kind": "android-runtime-bny",
@@ -713,6 +713,39 @@
       "gamePartnerId": 0,
       "name": "神枢月汐绘梨衣",
       "order": 630,
+      "rarity": "UR",
+      "isLimited": false,
+      "baseRankFragmentCost": 50,
+      "destinyRankFragmentCost": 100,
+      "isEnabled": true
+    },
+    {
+      "id": "character.custom.b77a2330",
+      "gamePartnerId": 0,
+      "name": "乔薇尼",
+      "order": 640,
+      "rarity": "SSR",
+      "isLimited": true,
+      "baseRankFragmentCost": 15,
+      "destinyRankFragmentCost": 30,
+      "isEnabled": true
+    },
+    {
+      "id": "character.custom.ef15692c",
+      "gamePartnerId": 0,
+      "name": "辉夜姬",
+      "order": 650,
+      "rarity": "SSR",
+      "isLimited": true,
+      "baseRankFragmentCost": 15,
+      "destinyRankFragmentCost": 30,
+      "isEnabled": true
+    },
+    {
+      "id": "character.custom.97a74353",
+      "gamePartnerId": 0,
+      "name": "时序天权路明非",
+      "order": 660,
       "rarity": "UR",
       "isLimited": false,
       "baseRankFragmentCost": 50,
@@ -32366,6 +32399,801 @@
           "sourceAttributeId": "source.global.element-resilience",
           "valueKind": "percent",
           "value": 0.25
+        }
+      ],
+      "isEnabled": true
+    },
+    {
+      "id": "fate-wheel.custom.dcc01d23",
+      "gameEntryId": 0,
+      "name": "归途未至",
+      "order": 300960,
+      "wheelCategoryId": "wheel-category.execution",
+      "tagIds": [
+        "tag.element.spirit",
+        "tag.attribute.hp"
+      ],
+      "maxStar": 3,
+      "members": [
+        {
+          "characterId": "character.custom.b77a2330",
+          "perStarWheelCost": 1
+        }
+      ],
+      "perStarGains": [
+        {
+          "sourceAttributeId": "source.global.hp",
+          "valueKind": "flat",
+          "value": 3000
+        },
+        {
+          "sourceAttributeId": "source.global.spirit",
+          "valueKind": "flat",
+          "value": 20
+        },
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 30
+        }
+      ],
+      "perRankGains": [
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 30
+        }
+      ],
+      "isEnabled": true
+    },
+    {
+      "id": "fate-wheel.custom.ac00d4d0",
+      "gameEntryId": 0,
+      "name": "未寄家书",
+      "order": 300970,
+      "wheelCategoryId": "wheel-category.execution",
+      "tagIds": [
+        "tag.element.water",
+        "tag.attribute.magic-defense"
+      ],
+      "maxStar": 3,
+      "members": [
+        {
+          "characterId": "character.partner.220003003",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.custom.b77a2330",
+          "perStarWheelCost": 1
+        }
+      ],
+      "perStarGains": [
+        {
+          "sourceAttributeId": "source.global.magic-defense",
+          "valueKind": "flat",
+          "value": 500
+        },
+        {
+          "sourceAttributeId": "source.global.water",
+          "valueKind": "flat",
+          "value": 40
+        },
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 75
+        }
+      ],
+      "perRankGains": [
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 75
+        }
+      ],
+      "isEnabled": true
+    },
+    {
+      "id": "fate-wheel.custom.eb7b8647",
+      "gameEntryId": 0,
+      "name": "校史余页",
+      "order": 300980,
+      "wheelCategoryId": "wheel-category.execution",
+      "tagIds": [
+        "tag.element.water",
+        "tag.attribute.physical-defense"
+      ],
+      "maxStar": 3,
+      "members": [
+        {
+          "characterId": "character.partner.220003003",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003009",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.custom.b77a2330",
+          "perStarWheelCost": 1
+        }
+      ],
+      "perStarGains": [
+        {
+          "sourceAttributeId": "source.global.physical-defense",
+          "valueKind": "flat",
+          "value": 750
+        },
+        {
+          "sourceAttributeId": "source.global.water",
+          "valueKind": "flat",
+          "value": 60
+        },
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 120
+        }
+      ],
+      "perRankGains": [
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 120
+        }
+      ],
+      "isEnabled": true
+    },
+    {
+      "id": "fate-wheel.custom.8b7f129a",
+      "gameEntryId": 0,
+      "name": "屠龙先驱",
+      "order": 300990,
+      "wheelCategoryId": "wheel-category.execution",
+      "tagIds": [
+        "tag.element.wind",
+        "tag.attribute.attack"
+      ],
+      "maxStar": 3,
+      "members": [
+        {
+          "characterId": "character.partner.220003009",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003020",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003023",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.custom.b77a2330",
+          "perStarWheelCost": 1
+        }
+      ],
+      "perStarGains": [
+        {
+          "sourceAttributeId": "source.global.attack",
+          "valueKind": "flat",
+          "value": 1000
+        },
+        {
+          "sourceAttributeId": "source.global.wind",
+          "valueKind": "flat",
+          "value": 80
+        },
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 170
+        }
+      ],
+      "perRankGains": [
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 170
+        }
+      ],
+      "isEnabled": true
+    },
+    {
+      "id": "fate-wheel.custom.da9e9bac",
+      "gameEntryId": 0,
+      "name": "钟楼旧识",
+      "order": 301000,
+      "wheelCategoryId": "wheel-category.execution",
+      "tagIds": [
+        "tag.element.earth",
+        "tag.attribute.hp"
+      ],
+      "maxStar": 3,
+      "members": [
+        {
+          "characterId": "character.partner.220003009",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003006",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003016",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003026",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.custom.b77a2330",
+          "perStarWheelCost": 1
+        }
+      ],
+      "perStarGains": [
+        {
+          "sourceAttributeId": "source.global.hp",
+          "valueKind": "flat",
+          "value": 15000
+        },
+        {
+          "sourceAttributeId": "source.global.earth",
+          "valueKind": "flat",
+          "value": 100
+        },
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 225
+        }
+      ],
+      "perRankGains": [
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 225
+        }
+      ],
+      "isEnabled": true
+    },
+    {
+      "id": "fate-wheel.custom.cac21682",
+      "gameEntryId": 0,
+      "name": "月宫主机",
+      "order": 200660,
+      "wheelCategoryId": "wheel-category.material",
+      "tagIds": [
+        "tag.element.wind",
+        "tag.attribute.magic-defense"
+      ],
+      "maxStar": 3,
+      "members": [
+        {
+          "characterId": "character.custom.ef15692c",
+          "perStarWheelCost": 1
+        }
+      ],
+      "perStarGains": [
+        {
+          "sourceAttributeId": "source.global.magic-defense",
+          "valueKind": "flat",
+          "value": 250
+        },
+        {
+          "sourceAttributeId": "source.global.wind",
+          "valueKind": "flat",
+          "value": 20
+        },
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 30
+        }
+      ],
+      "perRankGains": [
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 30
+        }
+      ],
+      "isEnabled": true
+    },
+    {
+      "id": "fate-wheel.custom.36b1bf75",
+      "gameEntryId": 0,
+      "name": "意识越界",
+      "order": 200670,
+      "wheelCategoryId": "wheel-category.material",
+      "tagIds": [
+        "tag.element.water",
+        "tag.attribute.physical-defense"
+      ],
+      "maxStar": 3,
+      "members": [
+        {
+          "characterId": "character.custom.ef15692c",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003026",
+          "perStarWheelCost": 1
+        }
+      ],
+      "perStarGains": [
+        {
+          "sourceAttributeId": "source.global.physical-defense",
+          "valueKind": "flat",
+          "value": 500
+        },
+        {
+          "sourceAttributeId": "source.global.water",
+          "valueKind": "flat",
+          "value": 40
+        },
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 70
+        }
+      ],
+      "perRankGains": [
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 70
+        }
+      ],
+      "isEnabled": true
+    },
+    {
+      "id": "fate-wheel.custom.58144f6c",
+      "gameEntryId": 0,
+      "name": "心灵复写",
+      "order": 200680,
+      "wheelCategoryId": "wheel-category.material",
+      "tagIds": [
+        "tag.element.fire",
+        "tag.attribute.attack"
+      ],
+      "maxStar": 3,
+      "members": [
+        {
+          "characterId": "character.custom.ef15692c",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003026",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003006",
+          "perStarWheelCost": 1
+        }
+      ],
+      "perStarGains": [
+        {
+          "sourceAttributeId": "source.global.attack",
+          "valueKind": "flat",
+          "value": 750
+        },
+        {
+          "sourceAttributeId": "source.global.fire",
+          "valueKind": "flat",
+          "value": 60
+        },
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 120
+        }
+      ],
+      "perRankGains": [
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 120
+        }
+      ],
+      "isEnabled": true
+    },
+    {
+      "id": "fate-wheel.custom.dc61b4fa",
+      "gameEntryId": 0,
+      "name": "天幕之下",
+      "order": 200690,
+      "wheelCategoryId": "wheel-category.material",
+      "tagIds": [
+        "tag.element.earth",
+        "tag.attribute.hp"
+      ],
+      "maxStar": 3,
+      "members": [
+        {
+          "characterId": "character.custom.ef15692c",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003017",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003018",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003011",
+          "perStarWheelCost": 1
+        }
+      ],
+      "perStarGains": [
+        {
+          "sourceAttributeId": "source.global.hp",
+          "valueKind": "flat",
+          "value": 12000
+        },
+        {
+          "sourceAttributeId": "source.global.earth",
+          "valueKind": "flat",
+          "value": 100
+        },
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 170
+        }
+      ],
+      "perRankGains": [
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 170
+        }
+      ],
+      "isEnabled": true
+    },
+    {
+      "id": "fate-wheel.custom.5012dc84",
+      "gameEntryId": 0,
+      "name": "解析者",
+      "order": 200700,
+      "wheelCategoryId": "wheel-category.material",
+      "tagIds": [
+        "tag.element.earth",
+        "tag.attribute.magic-defense"
+      ],
+      "maxStar": 3,
+      "members": [
+        {
+          "characterId": "character.custom.ef15692c",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003004",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003008",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003012",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003028",
+          "perStarWheelCost": 1
+        }
+      ],
+      "perStarGains": [
+        {
+          "sourceAttributeId": "source.global.magic-defense",
+          "valueKind": "flat",
+          "value": 1250
+        },
+        {
+          "sourceAttributeId": "source.global.earth",
+          "valueKind": "flat",
+          "value": 100
+        },
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 225
+        }
+      ],
+      "perRankGains": [
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 225
+        }
+      ],
+      "isEnabled": true
+    },
+    {
+      "id": "fate-wheel.custom.d2495f7c",
+      "gameEntryId": 0,
+      "name": "星海归客",
+      "order": 401810,
+      "wheelCategoryId": "wheel-category.creation",
+      "tagIds": [
+        "tag.element.all",
+        "tag.element.spirit",
+        "tag.attribute.hp"
+      ],
+      "maxStar": 3,
+      "members": [
+        {
+          "characterId": "character.custom.97a74353",
+          "perStarWheelCost": 1
+        }
+      ],
+      "perStarGains": [
+        {
+          "sourceAttributeId": "source.global.hp",
+          "valueKind": "flat",
+          "value": 6000
+        },
+        {
+          "sourceAttributeId": "source.global.spirit",
+          "valueKind": "flat",
+          "value": 20
+        },
+        {
+          "sourceAttributeId": "source.global.all-element",
+          "valueKind": "flat",
+          "value": 20
+        },
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 100
+        }
+      ],
+      "perRankGains": [
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 100
+        }
+      ],
+      "isEnabled": true
+    },
+    {
+      "id": "fate-wheel.custom.bd78cc90",
+      "gameEntryId": 0,
+      "name": "守望之翼",
+      "order": 401820,
+      "wheelCategoryId": "wheel-category.creation",
+      "tagIds": [
+        "tag.element.all",
+        "tag.element.wind",
+        "tag.attribute.hp"
+      ],
+      "maxStar": 3,
+      "members": [
+        {
+          "characterId": "character.custom.97a74353",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003009",
+          "perStarWheelCost": 1
+        }
+      ],
+      "perStarGains": [
+        {
+          "sourceAttributeId": "source.global.hp",
+          "valueKind": "flat",
+          "value": 9000
+        },
+        {
+          "sourceAttributeId": "source.global.wind",
+          "valueKind": "flat",
+          "value": 40
+        },
+        {
+          "sourceAttributeId": "source.global.all-element",
+          "valueKind": "flat",
+          "value": 20
+        },
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 160
+        }
+      ],
+      "perRankGains": [
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 160
+        }
+      ],
+      "isEnabled": true
+    },
+    {
+      "id": "fate-wheel.custom.b2910d61",
+      "gameEntryId": 0,
+      "name": "溯流镜影",
+      "order": 401830,
+      "wheelCategoryId": "wheel-category.creation",
+      "tagIds": [
+        "tag.element.all",
+        "tag.element.water",
+        "tag.attribute.hp"
+      ],
+      "maxStar": 3,
+      "members": [
+        {
+          "characterId": "character.custom.97a74353",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003008",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003003",
+          "perStarWheelCost": 1
+        }
+      ],
+      "perStarGains": [
+        {
+          "sourceAttributeId": "source.global.hp",
+          "valueKind": "flat",
+          "value": 12000
+        },
+        {
+          "sourceAttributeId": "source.global.water",
+          "valueKind": "flat",
+          "value": 60
+        },
+        {
+          "sourceAttributeId": "source.global.all-element",
+          "valueKind": "flat",
+          "value": 20
+        },
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 210
+        }
+      ],
+      "perRankGains": [
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 210
+        }
+      ],
+      "isEnabled": true
+    },
+    {
+      "id": "fate-wheel.custom.384f5d31",
+      "gameEntryId": 0,
+      "name": "龙胤王座",
+      "order": 401840,
+      "wheelCategoryId": "wheel-category.creation",
+      "tagIds": [
+        "tag.element.all",
+        "tag.element.earth",
+        "tag.attribute.hp"
+      ],
+      "maxStar": 3,
+      "members": [
+        {
+          "characterId": "character.custom.97a74353",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003019",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003025",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003024",
+          "perStarWheelCost": 1
+        }
+      ],
+      "perStarGains": [
+        {
+          "sourceAttributeId": "source.global.hp",
+          "valueKind": "flat",
+          "value": 15000
+        },
+        {
+          "sourceAttributeId": "source.global.earth",
+          "valueKind": "flat",
+          "value": 80
+        },
+        {
+          "sourceAttributeId": "source.global.all-element",
+          "valueKind": "flat",
+          "value": 20
+        },
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 270
+        }
+      ],
+      "perRankGains": [
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 270
+        }
+      ],
+      "isEnabled": true
+    },
+    {
+      "id": "fate-wheel.custom.711a39bb",
+      "gameEntryId": 0,
+      "name": "薪火之环",
+      "order": 401850,
+      "wheelCategoryId": "wheel-category.creation",
+      "tagIds": [
+        "tag.element.all",
+        "tag.element.fire",
+        "tag.attribute.hp"
+      ],
+      "maxStar": 3,
+      "members": [
+        {
+          "characterId": "character.custom.97a74353",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003001",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003002",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003013",
+          "perStarWheelCost": 1
+        },
+        {
+          "characterId": "character.partner.220003014",
+          "perStarWheelCost": 1
+        }
+      ],
+      "perStarGains": [
+        {
+          "sourceAttributeId": "source.global.hp",
+          "valueKind": "flat",
+          "value": 18000
+        },
+        {
+          "sourceAttributeId": "source.global.fire",
+          "valueKind": "flat",
+          "value": 100
+        },
+        {
+          "sourceAttributeId": "source.global.all-element",
+          "valueKind": "flat",
+          "value": 20
+        },
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 330
+        }
+      ],
+      "perRankGains": [
+        {
+          "sourceAttributeId": "source.fate-value",
+          "valueKind": "flat",
+          "value": 330
         }
       ],
       "isEnabled": true

@@ -1029,6 +1029,8 @@ function DevScreen({ workbench, setWorkbench, onBack, notify }) {
   const [section, setSection] = useState("global"); // global | chars | wheels
   const [showAddWheel, setShowAddWheel] = useState(false);
   const [draft, setDraft] = useState(null);
+  const [addQuery, setAddQuery] = useState("");
+  const [memberQuery, setMemberQuery] = useState("");
   const [confirm, setConfirm] = useState(null); // { title, message, onConfirm }
   const [editingWheelId, setEditingWheelId] = useState(null);
   const patch = (next) => setWorkbench(typeof next === "function" ? next(workbench) : next);
@@ -1051,12 +1053,45 @@ function DevScreen({ workbench, setWorkbench, onBack, notify }) {
 
   const openAddWheel = () => {
     const firstCategory = workbench.wheelCategories.find((c) => !c.isDestiny)?.id ?? workbench.wheelCategories[0]?.id;
-    setDraft({ name: "", wheelCategoryId: firstCategory, maxStar: 3, memberIds: [], perStarGains: [], perRankGains: [] });
+    setDraft({
+      name: "", wheelCategoryId: firstCategory, maxStar: 3, memberIds: [],
+      basicAttrId: "source.global.hp", basicValue: 0,
+      elemAttrId: "source.global.water", elemValue: 0,
+      allElemValue: 0, fateValue: 0,
+      // 手动改过的值不再被自动计算覆盖
+      locked: { elem: false, all: false, fate: false },
+      perStarGains: [], perRankGains: []
+    });
+    setAddQuery("");
     setShowAddWheel(true);
   };
+
+  // 元素 = 成员数 × 20；全元素 = UR 数 × 20；命轮值按公式
+  const recountDraft = (d) => {
+    const n = d.memberIds.length;
+    const ur = d.memberIds.filter((id) => workbench.characters.find((c) => c.id === id)?.rarity === "UR").length;
+    const fv = suggestFateValueFor(workbench, d.wheelCategoryId, d.memberIds);
+    return {
+      ...d,
+      elemValue: d.locked.elem ? d.elemValue : n * 20,
+      allElemValue: d.locked.all ? d.allElemValue : ur * 20,
+      fateValue: d.locked.fate ? d.fateValue : (fv == null ? d.fateValue : fv)
+    };
+  };
+
   const saveWheel = () => {
     if (!draft?.name?.trim()) { notify?.("请输入关系盘名称"); return; }
     if (!draft?.memberIds?.length) { notify?.("请至少选择一个伙伴"); return; }
+    const gains = [
+      { sourceAttributeId: draft.basicAttrId, valueKind: "flat", value: Number(draft.basicValue) || 0 },
+      { sourceAttributeId: draft.elemAttrId, valueKind: "flat", value: Number(draft.elemValue) || 0 },
+      { sourceAttributeId: "source.global.all-element", valueKind: "flat", value: Number(draft.allElemValue) || 0 },
+      { sourceAttributeId: FATE_VALUE_SOURCE_ID, valueKind: "flat", value: Number(draft.fateValue) || 0 },
+      ...draft.perStarGains
+    ];
+    const rank = draft.perRankGains.length
+      ? draft.perRankGains
+      : [{ sourceAttributeId: FATE_VALUE_SOURCE_ID, valueKind: "flat", value: Number(draft.fateValue) || 0 }];
     const wheel = {
       id: "fate-wheel.custom." + uid().slice(0, 8),
       gameEntryId: 0,
@@ -1066,8 +1101,8 @@ function DevScreen({ workbench, setWorkbench, onBack, notify }) {
       tagIds: [],
       maxStar: Math.max(1, draft.maxStar),
       members: draft.memberIds.map((id) => ({ characterId: id, perStarWheelCost: 1 })),
-      perStarGains: draft.perStarGains,
-      perRankGains: draft.perRankGains,
+      perStarGains: gains.filter((g) => g.value !== 0 || g.sourceAttributeId === draft.basicAttrId),
+      perRankGains: rank,
       isEnabled: true,
     };
     patch((w) => ({ ...w, fateWheels: [...w.fateWheels, wheel] }));
@@ -1100,6 +1135,12 @@ function DevScreen({ workbench, setWorkbench, onBack, notify }) {
     if (!first) { notify?.("所有伙伴都已在此盘中"); return; }
     patch((w) => ({ ...w, fateWheels: w.fateWheels.map((f) => (f.id === id ? { ...f, members: [...f.members, { characterId: first.id, perStarWheelCost: 1 }] } : f)) }));
   };
+  const addWheelMemberById = (id, characterId) => patch((w) => ({
+    ...w,
+    fateWheels: w.fateWheels.map((f) => (f.id === id && !f.members.some((m) => m.characterId === characterId)
+      ? { ...f, members: [...f.members, { characterId, perStarWheelCost: 1 }] }
+      : f))
+  }));
   const removeWheelMember = (id, idx) => patch((w) => ({ ...w, fateWheels: w.fateWheels.map((f) => (f.id === id ? { ...f, members: f.members.filter((_, i) => i !== idx) } : f)) }));
   const updateWheelGain = (id, kind, idx, p) => patch((w) => ({ ...w, fateWheels: w.fateWheels.map((f) => (f.id === id ? { ...f, [kind]: f[kind].map((g, i) => (i === idx ? { ...g, ...p } : g)) } : f)) }));
   const addWheelGain = (id, kind) => {
@@ -1202,26 +1243,54 @@ function DevScreen({ workbench, setWorkbench, onBack, notify }) {
           ) : (
             <div className="config">
               <label className="field-row"><span>名称</span><input value={draft.name} onChange={(e) => setDraft((d) => ({ ...d, name: e.target.value }))} placeholder="关系盘名称" /></label>
-              <label className="field-row"><span>类别</span><select value={draft.wheelCategoryId} onChange={(e) => setDraft((d) => ({ ...d, wheelCategoryId: e.target.value }))}>{workbench.wheelCategories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+              <label className="field-row"><span>类别</span><select value={draft.wheelCategoryId} onChange={(e) => setDraft((d) => recountDraft({ ...d, wheelCategoryId: e.target.value, locked: { ...d.locked, fate: false } }))}>{workbench.wheelCategories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
               <label className="field-row"><span>最高星数</span><input type="number" min="1" max="5" value={draft.maxStar} onChange={(e) => setDraft((d) => ({ ...d, maxStar: Number(e.target.value) }))} /></label>
               <div className="frag-groups">
                 <span className="fg-label">选择伙伴（已选 {draft.memberIds.length} 个）</span>
+                <input className="search-box" placeholder="搜伙伴名，例如「昂」" value={addQuery} onChange={(e) => setAddQuery(e.target.value)} />
                 <div className="member-check-list">
-                  {enabledChars.map((c) => (
-                    <label key={c.id} className="fg-chip"><input type="checkbox" checked={draft.memberIds.includes(c.id)} onChange={(e) => setDraft((d) => ({ ...d, memberIds: e.target.checked ? [...d.memberIds, c.id] : d.memberIds.filter((x) => x !== c.id) }))} />{c.name}</label>
+                  {(addQuery.trim() ? enabledChars.filter((c) => c.name.includes(addQuery.trim())) : enabledChars).map((c) => (
+                    <label key={c.id} className="fg-chip"><input type="checkbox" checked={draft.memberIds.includes(c.id)} onChange={(e) => setDraft((d) => recountDraft({ ...d, memberIds: e.target.checked ? [...d.memberIds, c.id] : d.memberIds.filter((x) => x !== c.id) }))} />{c.name}</label>
                   ))}
+                  {addQuery.trim() && !enabledChars.some((c) => c.name.includes(addQuery.trim())) && (
+                    <p className="hint" style={{ margin: 0 }}>没有名字带「{addQuery.trim()}」的伙伴。</p>
+                  )}
                 </div>
-                {(() => {
-                  const v = suggestFateValueFor(workbench, draft.wheelCategoryId, draft.memberIds);
-                  if (v === null) return <p className="hint">宿命之轮的命轮值无法由成员推算，请按游戏内实测填写。</p>;
-                  return (
-                    <div className="reset-item">
-                      <span>按公式，该盘命轮值应为</span>
-                      <strong>{v}</strong>
-                      <button className="ghost" onClick={() => fillDraftFateValue(v)}>填入</button>
-                    </div>
-                  );
-                })()}
+              </div>
+
+              <div className="frag-groups">
+                <span className="fg-label">固有属性（自动算好，可改）</span>
+                <div className="gain-row">
+                  <select value={draft.basicAttrId} onChange={(e) => setDraft((d) => ({ ...d, basicAttrId: e.target.value }))}>
+                    {workbench.sourceAttributes.filter((a) => a.group === "基础属性").map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                  </select>
+                  <span className="fixed-kind">数值</span>
+                  <input type="number" min="0" value={draft.basicValue} onFocus={(e) => e.target.select()} onChange={(e) => setDraft((d) => ({ ...d, basicValue: Number(e.target.value) }))} />
+                  <span />
+                </div>
+                <div className="gain-row">
+                  <select value={draft.elemAttrId} onChange={(e) => setDraft((d) => ({ ...d, elemAttrId: e.target.value }))}>
+                    {workbench.sourceAttributes.filter((a) => a.group === "元素属性" && a.id !== "source.global.all-element").map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                  </select>
+                  <span className="fixed-kind">数值</span>
+                  <input type="number" min="0" value={draft.elemValue} onFocus={(e) => e.target.select()} onChange={(e) => setDraft((d) => ({ ...d, elemValue: Number(e.target.value), locked: { ...d.locked, elem: true } }))} />
+                  <span />
+                </div>
+                <div className="gain-row">
+                  <span className="fixed-name">全元素</span>
+                  <span className="fixed-kind">数值</span>
+                  <input type="number" min="0" value={draft.allElemValue} onFocus={(e) => e.target.select()} onChange={(e) => setDraft((d) => ({ ...d, allElemValue: Number(e.target.value), locked: { ...d.locked, all: true } }))} />
+                  <span />
+                </div>
+                <div className="gain-row">
+                  <span className="fixed-name">命轮值</span>
+                  <span className="fixed-kind">数值</span>
+                  <input type="number" min="0" value={draft.fateValue} onFocus={(e) => e.target.select()} onChange={(e) => setDraft((d) => ({ ...d, fateValue: Number(e.target.value), locked: { ...d.locked, fate: true } }))} />
+                  <span />
+                </div>
+                <p className="hint" style={{ margin: "8px 0 0" }}>
+                  元素 = 成员数 × 20；全元素 = UR 数 × 20；命轮值按公式推算。手动改过的数字不会被自动覆盖。
+                </p>
               </div>
               <GainEditorList title="收益/星" gains={draft.perStarGains} attributes={workbench.sourceAttributes} onAdd={() => addGain("perStarGains")} onUpdate={(i, p) => updateGain("perStarGains", i, p)} onRemove={(i) => removeGain("perStarGains", i)} />
               <GainEditorList title="收益/阶" gains={draft.perRankGains} attributes={workbench.sourceAttributes} onAdd={() => addGain("perRankGains")} onUpdate={(i, p) => updateGain("perRankGains", i, p)} onRemove={(i) => removeGain("perRankGains", i)} />
@@ -1251,12 +1320,20 @@ function DevScreen({ workbench, setWorkbench, onBack, notify }) {
                         <span className="fg-label">伙伴（{w.members.length} 个，右侧数字 = 每星消耗）</span>
                         {w.members.map((m, i) => (
                           <div key={i} className="member-row">
-                            <select value={m.characterId} onChange={(e) => updateWheelMember(w.id, i, { characterId: e.target.value })}>{charList.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+                            <span className="member-name">{charList.find((c) => c.id === m.characterId)?.name ?? m.characterId}</span>
                             <input type="number" min="0" value={m.perStarWheelCost} onChange={(e) => updateWheelMember(w.id, i, { perStarWheelCost: Number(e.target.value) })} />
                             <button className="ghost" onClick={() => askRemoveWheelMember(w, m, i)}>删</button>
                           </div>
                         ))}
-                        <button className="ghost block" onClick={() => addWheelMember(w.id)}>+ 添加伙伴</button>
+                        <input className="search-box" placeholder="搜名字添加伙伴，例如「昂」" value={memberQuery} onChange={(e) => setMemberQuery(e.target.value)} />
+                        <div className="member-pick">
+                          {charList
+                            .filter((c) => !w.members.some((m) => m.characterId === c.id))
+                            .filter((c) => (memberQuery.trim() ? c.name.includes(memberQuery.trim()) : true))
+                            .map((c) => (
+                              <button key={c.id} className="pick-chip" onClick={() => { addWheelMemberById(w.id, c.id); setMemberQuery(""); }}>{c.name}</button>
+                            ))}
+                        </div>
                       </div>
                       <GainEditorList title="收益/星" gains={w.perStarGains} attributes={workbench.sourceAttributes} onAdd={() => addWheelGain(w.id, "perStarGains")} onUpdate={(i, p) => updateWheelGain(w.id, "perStarGains", i, p)} onRemove={(i) => askRemoveWheelGain(w, "perStarGains", i)} />
                       <GainEditorList title="收益/阶" gains={w.perRankGains} attributes={workbench.sourceAttributes} onAdd={() => addWheelGain(w.id, "perRankGains")} onUpdate={(i, p) => updateWheelGain(w.id, "perRankGains", i, p)} onRemove={(i) => askRemoveWheelGain(w, "perRankGains", i)} />
