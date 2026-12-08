@@ -118,6 +118,18 @@ function formatBytes(n) {
   return `${(n / 1024 / 1024).toFixed(2)} MB`;
 }
 
+// 把一串条目按同一标签切段，顺序保持原样（相邻同名才合并，避免同名分组被打散）
+function groupByLabel(items, labelOf) {
+  const out = [];
+  for (const item of items) {
+    const key = labelOf(item) || "其他";
+    const last = out[out.length - 1];
+    if (last && last.key === key) last.list.push(item);
+    else out.push({ key, list: [item] });
+  }
+  return out;
+}
+
 // ---------- 背景：三种选择 ----------
 // solid  = 现在这个（调亮后的深灰底 + 径向光）
 // zhefeng = 自带的哲风壁纸
@@ -518,7 +530,12 @@ export default function App() {
 
           <div className="topbar-actions">
             {activeProfileId && <span className="profile-tag">{profiles.find((p) => p.id === activeProfileId)?.name}</span>}
-            <button className="icon-btn" onClick={() => setScreen("settings")} aria-label="设置">⚙</button>
+            <button className="icon-btn" onClick={() => setScreen("settings")} aria-label="设置">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+              </svg>
+            </button>
           </div>
         </div>
         <div className="sub">{workbench.characters.length} 角色 / {workbench.fateWheels.length} 关系盘</div>
@@ -572,7 +589,12 @@ export default function App() {
             {tab === "history" && <HistoryTab history={history} loadHistoryEntry={loadHistoryEntry} deleteHistory={deleteHistory} deleteMany={deleteManyHistory} />}
           </main>
           {developerMode && tab === "solve" && (
-            <button className="dev-fab" onClick={() => setScreen("dev")} aria-label="开发者">🔧</button>
+            <button className="dev-fab" onClick={() => setScreen("dev")} aria-label="开发者">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
+                <path d="M5 21v-6M5 11V3M12 21v-9M12 8V3M19 21v-4M19 13V3" />
+                <path d="M2.5 11h5M9.5 8h5M16.5 13h5" />
+              </svg>
+            </button>
           )}
           <nav className="tabbar">
             {[["goal", "目标"], ["base", "基础"], ["res", "资源"], ["solve", "求解"], ["history", "历史"]].map(([id, label]) => (
@@ -595,20 +617,23 @@ function GoalTab({ metrics, objectives, updateObjective, setAllObjectives }) {
         <div className="head-actions"><button className="ghost" onClick={() => setAllObjectives(true)}>全选</button><button className="ghost" onClick={() => setAllObjectives(false)}>清空</button></div>
       </div>
       <p className="hint">勾选想优化的属性，权重越高越优先。</p>
-      <div className="list">
-        {metrics.map((m) => {
-          const o = objectives.find((x) => x.metricId === m.id);
-          return (
-            <div key={m.id} className={"row" + (o.isEnabled ? " on" : "")}>
-              <label className="row-main">
-                <input type="checkbox" checked={o.isEnabled} onChange={() => updateObjective(m.id, { isEnabled: !o.isEnabled })} />
-                <span className="row-title">{m.name}<small>{m.group}</small></span>
-              </label>
-              <div className="weight"><input type="number" min="0" step="0.1" value={o.weight} disabled={!o.isEnabled} onChange={(e) => updateObjective(m.id, { weight: Number(e.target.value) })} /><span>权重</span></div>
-            </div>
-          );
-        })}
-      </div>
+      {groupByLabel(metrics, (m) => m.group).map((g) => (
+        <div key={g.key} className="group">
+          <div className="group-head"><span>{g.key}</span><span>{g.list.length} 项</span></div>
+          {g.list.map((m) => {
+            const o = objectives.find((x) => x.metricId === m.id);
+            return (
+              <div key={m.id} className={"row" + (o.isEnabled ? " on" : "")}>
+                <label className="row-main">
+                  <input type="checkbox" checked={o.isEnabled} onChange={() => updateObjective(m.id, { isEnabled: !o.isEnabled })} />
+                  <span className="row-title">{m.name}</span>
+                </label>
+                <div className="weight"><input type="number" min="0" step="0.1" value={o.weight} disabled={!o.isEnabled} onChange={(e) => updateObjective(m.id, { weight: Number(e.target.value) })} /><span>权重</span></div>
+              </div>
+            );
+          })}
+        </div>
+      ))}
     </section>
   );
 }
@@ -624,21 +649,24 @@ function BaseTab({ baseAttributes, metricById, updateBase, extraPercents, update
         <div className="head-actions"><button className="ghost" onClick={() => setConfirming(true)}>一键还原</button></div>
       </div>
       <p className="hint">总值 =（升星固定值 + 基础值）×（1 + 进阶百分比 + 额外百分比）。只有元素属性有「额外%」（其他系统提供的元素加成）。</p>
-      <div className="list">
-        {baseAttributes.map((b) => {
-          const m = metricById.get(b.metricId);
-          const isElement = m?.group === ELEMENT_GROUP;
-          return (
-            <div key={b.metricId} className="row">
-              <span className="row-title">{m?.name}<small>{m?.group}</small></span>
-              <div className="weight"><input type="number" min="0" value={b.value} onFocus={(e) => e.target.select()} onChange={(e) => updateBase(b.metricId, Number(e.target.value))} /><span>点</span></div>
-              {isElement && (
-                <div className="weight"><input type="number" step="0.1" min="0" value={extraByMetric.get(b.metricId)?.value ?? 0} onFocus={(e) => e.target.select()} onChange={(e) => updateExtra(b.metricId, Number(e.target.value))} /><span>额外%</span></div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+      {groupByLabel(baseAttributes, (b) => metricById.get(b.metricId)?.group).map((g) => (
+        <div key={g.key} className="group">
+          <div className="group-head"><span>{g.key}</span><span>{g.list.length} 项</span></div>
+          {g.list.map((b) => {
+            const m = metricById.get(b.metricId);
+            const isElement = m?.group === ELEMENT_GROUP;
+            return (
+              <div key={b.metricId} className="row">
+                <span className="row-title">{m?.name}</span>
+                <div className="weight"><input type="number" min="0" value={b.value} onFocus={(e) => e.target.select()} onChange={(e) => updateBase(b.metricId, Number(e.target.value))} /><span>点</span></div>
+                {isElement && (
+                  <div className="weight"><input type="number" step="0.1" min="0" value={extraByMetric.get(b.metricId)?.value ?? 0} onFocus={(e) => e.target.select()} onChange={(e) => updateExtra(b.metricId, Number(e.target.value))} /><span>额外%</span></div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      ))}
       {confirming && (
         <div className="modal-backdrop" onClick={() => setConfirming(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
@@ -752,7 +780,10 @@ function HistoryTab({ history, loadHistoryEntry, deleteHistory, deleteMany }) {
     <section>
       <div className="page-head"><h1>求解历史</h1></div>
       {history.length === 0 ? (
-        <p className="hint">暂无求解记录。</p>
+        <div className="empty">
+          <p className="empty-title">还没有求解记录</p>
+          <p className="empty-body">在「求解」页点一次求解，结果会存到这里，方便对比几组不同权重的方案。</p>
+        </div>
       ) : (
         <>
           <div className="history-toolbar">
@@ -982,7 +1013,7 @@ function SettingsScreen({ profiles, saveProfile, loadProfile, deleteProfile, exp
       {mode === "dev" && (
         <div className="stack">
           <label className="switch-row"><span>开发者模式（显示命轮库/关系命轮/全局设置）</span><input type="checkbox" checked={developerMode} onChange={(e) => setDeveloperMode(e.target.checked)} /></label>
-          <p className="hint">开启后，在「求解」页右下角会出现 🔧 按钮，进入开发者编辑界面。</p>
+          <p className="hint">开启后，「求解」页右下角会多出一个开发者入口。</p>
         </div>
       )}
     </main>
@@ -1270,7 +1301,7 @@ function DevScreen({ workbench, setWorkbench, onBack, notify }) {
               </div>
             ))}
             <div className="row"><span className="row-title">官方未收录</span><span>{fateAudit.official.missing.length + workbench.fateWheels.filter((w) => !w.gameEntryId).length} 个（手工盘 / 新内容）</span></div>
-            <p className="hint">✅ 数据库与游戏官方数据完全一致，因此「按公式修正」不会覆盖任何有官方数据的盘。</p>
+            <p className="hint">数据库与游戏官方数据完全一致，因此「按公式修正」不会覆盖任何有官方数据的盘。</p>
           </div>
 
           <div className="config">
