@@ -648,7 +648,7 @@ function BaseTab({ baseAttributes, metricById, updateBase, extraPercents, update
         <h1>参考基础属性</h1>
         <div className="head-actions"><button className="ghost" onClick={() => setConfirming(true)}>一键还原</button></div>
       </div>
-      <p className="hint">总值 =（升星固定值 + 基础值）×（1 + 进阶百分比 + 额外百分比）。只有元素属性有「额外%」（其他系统提供的元素加成）。</p>
+      <p className="hint">基础属性仅供参考，实战中有太多因素影响，仅需要参考元素基础值以及百分比，元素基础值=元素计划等级*5+核心提供全元素值；元素额外百分比=元素法则中提供百分比</p>
       {groupByLabel(baseAttributes, (b) => metricById.get(b.metricId)?.group).map((g) => (
         <div key={g.key} className="group">
           <div className="group-head"><span>{g.key}</span><span>{g.list.length} 项</span></div>
@@ -781,8 +781,8 @@ function HistoryTab({ history, loadHistoryEntry, deleteHistory, deleteMany }) {
       <div className="page-head"><h1>求解历史</h1></div>
       {history.length === 0 ? (
         <div className="empty">
-          <p className="empty-title">还没有求解记录</p>
-          <p className="empty-body">在「求解」页点一次求解，结果会存到这里，方便对比几组不同权重的方案。</p>
+          <p className="empty-title">目前还没有求解记录</p>
+          <p className="empty-body">计算结果会保存在这里，方便对比不同权重的收益</p>
         </div>
       ) : (
         <>
