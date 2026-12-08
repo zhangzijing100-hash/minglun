@@ -1,32 +1,36 @@
 @echo off
 chcp 65001 >nul
 setlocal
-title 栀子花 · 真机预览
+title Zhizihua Design Preview
 cd /d "%~dp0.."
 
 where node >nul 2>nul
-if errorlevel 1 (
-  echo [x] 没找到 Node.js。先装一个：https://nodejs.org/
-  pause
-  exit /b 1
-)
+if errorlevel 1 goto nonode
 
-if not exist "minglun-mobile\dist\index.html" (
-  echo [1/2] 第一次用，先构建 App，大概十几秒...
-  pushd minglun-mobile
-  call npm run build
-  popd
-  if not exist "minglun-mobile\dist\index.html" (
-    echo.
-    echo [x] 构建失败。先在 minglun-mobile 里跑一次 npm install 再试。
-    pause
-    exit /b 1
-  )
-)
+if exist "minglun-mobile\dist\index.html" goto run
 
-echo [2/2] 启动本地服务器，浏览器会自动打开真机预览...
+:build
+echo [1/2] Building the app for the first time...
+pushd minglun-mobile
+call npm run build
+popd
+if not exist "minglun-mobile\dist\index.html" goto buildfail
+
+:run
+echo [2/2] Starting local server, the browser will open automatically.
 echo.
 node design-studio\serve.mjs --open
 echo.
-echo 服务器已结束。
+echo Server stopped.
 pause
+exit /b 0
+
+:nonode
+echo [x] Node.js not found on PATH. Install it from https://nodejs.org/ then run this again.
+pause
+exit /b 1
+
+:buildfail
+echo [x] Build failed. Open a terminal in minglun-mobile, run "npm install", then try again.
+pause
+exit /b 1

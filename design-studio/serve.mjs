@@ -99,17 +99,22 @@ function listen() {
       process.exit(1);
     }
   });
-  server.listen(port, "127.0.0.1", () => {
-    const live = "http://127.0.0.1:" + port + "/design/app.html";
-    console.log("真机预览  " + live);
-    console.log("画板      http://127.0.0.1:" + port + "/design/");
-    console.log("App 本体  http://127.0.0.1:" + port + "/");
-    console.log("（Ctrl+C 结束）");
+  // 不写 host：同时监听 IPv4 / IPv6，localhost 解析到 ::1 也能连上
+  server.listen(port, () => {
+    const live = "http://localhost:" + port + "/design/app.html";
+    console.log("");
+    console.log("  真机预览   " + live);
+    console.log("  画板       http://localhost:" + port + "/design/");
+    console.log("  App 本体   http://localhost:" + port + "/");
+    console.log("");
+    console.log("  如果浏览器打不开，先确认代理放过了 localhost；");
+    console.log("  也可以直接用 http://127.0.0.1:" + port + "/design/app.html");
+    console.log("  （Ctrl+C 结束）");
     if (process.argv.includes("--open")) {
       // 给浏览器一点时间，等上面的日志先打出来
       setTimeout(() => {
         openBrowser(live);
-        console.log("（没自动打开的话，手动点上面的地址）");
+        console.log("  （没自动打开的话，手动点上面的地址）");
       }, 200);
     }
   });

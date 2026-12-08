@@ -404,21 +404,33 @@
 
     var why = kind === "file"
       ? "你是直接双击打开的（<b>file://</b>）。浏览器不允许一个页面读取另一个本地页面，所以手机里装不进 App。"
-      : "没有找到构建好的 App：<b>minglun-mobile/dist/index.html</b> 不存在。";
+      : kind === "offline"
+        ? "页面连不上本地服务器：手机里是空的。<b>多半是代理把 localhost 也拦了</b>，或者服务器窗口已经关了。"
+        : "没有找到构建好的 App：<b>minglun-mobile/dist/index.html</b> 不存在。";
 
     var help = $("help");
     help.hidden = false;
+
+    var acts = '<div class="acts"><button class="btn" data-help="copy">复制命令</button>';
+    if (kind === "offline") {
+      var alt = location.href.replace("//localhost", "//127.0.0.1").replace("//[::1]", "//127.0.0.1");
+      acts += '<a class="btn" href="' + alt + '">换 127.0.0.1 试试</a>';
+      acts += '<button class="btn primary" data-help="retry">重试</button>';
+    } else {
+      acts += '<a class="btn primary" href="' + location.href.replace(/\/design\/app\.html.*$/, "/design/app.html") + '">已经启动了，重新打开</a>';
+    }
+    acts += "</div>";
+
     help.innerHTML =
       "<h2>真机预览要先用本地服务器打开</h2>" +
       "<p>" + why + "</p>" +
       "<ol>" +
       "<li>先构建一次 App：<code>cd minglun-mobile &amp;&amp; npm run build</code></li>" +
-      "<li>回到仓库根目录运行：<code>node design-studio/serve.mjs</code></li>" +
-      "<li>浏览器会自动打开 <code>http://127.0.0.1:4180/design/app.html</code></li>" +
+      "<li>回到仓库根目录运行：<code>node design-studio/serve.mjs --open</code></li>" +
+      "<li>浏览器会自动打开 <code>http://localhost:4180/design/app.html</code></li>" +
       "</ol>" +
       '<p class="alt">懒得敲命令：双击 <code>design-studio/真机预览.bat</code>，它会自己构建、起服务器、开浏览器。</p>' +
-      '<div class="acts"><button class="btn" data-help="copy">复制命令</button>' +
-      '<a class="btn primary" href="http://127.0.0.1:4180/design/app.html">已经启动了，打开真机预览</a></div>';
+      acts;
 
     panel.innerHTML =
       '<div class="hintbox"><strong>先启动服务器</strong>' +
@@ -428,7 +440,11 @@
     help.addEventListener("click", function (ev) {
       var b = ev.target.closest ? ev.target.closest("[data-help]") : null;
       if (!b) return;
-      var text = "node design-studio/serve.mjs";
+      if (b.getAttribute("data-help") === "retry") {
+        location.reload();
+        return;
+      }
+      var text = "node design-studio/serve.mjs --open";
       var ok = false;
       try {
         var ta = document.createElement("textarea");
@@ -459,6 +475,10 @@
       return;
     }
     frame.src = "/index.html";
+    // 连不上本地服务器时 iframe 不会触发 load，兜个底
+    setTimeout(function () {
+      if (!appReady()) showHelp("offline");
+    }, 5000);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
