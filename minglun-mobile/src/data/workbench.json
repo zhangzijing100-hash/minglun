@@ -2,7 +2,7 @@
   "schemaVersion": "4.1",
   "id": "workbench.main",
   "version": "apk-2.0.8-30598-2026.07.17.2",
-  "updatedAt": "2026-12-08T14:40:25.953Z",
+  "updatedAt": "2026-12-08T14:48:02.763Z",
   "dataSource": {
     "sourceId": "drc-aligames-2.0.8-30598-runtime-package-20260717",
     "kind": "android-runtime-bny",
@@ -726,8 +726,8 @@
       "order": 640,
       "rarity": "SSR",
       "isLimited": true,
-      "baseRankFragmentCost": 15,
-      "destinyRankFragmentCost": 30,
+      "baseRankFragmentCost": 30,
+      "destinyRankFragmentCost": 60,
       "isEnabled": true
     },
     {
@@ -737,8 +737,8 @@
       "order": 650,
       "rarity": "SSR",
       "isLimited": true,
-      "baseRankFragmentCost": 15,
-      "destinyRankFragmentCost": 30,
+      "baseRankFragmentCost": 30,
+      "destinyRankFragmentCost": 60,
       "isEnabled": true
     },
     {
