@@ -6,6 +6,7 @@
   "use strict";
 
   var STORE = "zhizihua-token-overrides-v1";
+  var TEXT_STORE = "zhizihua-text-overrides-v1";
 
   var TOKENS = [
     { group: "表面", items: [
@@ -14,7 +15,7 @@
       { key: "--surf-2", label: "控件", type: "color" },
       { key: "--surf-3", label: "选中", type: "color" }
     ] },
-    { group: "文字", items: [
+    { group: "文字颜色", items: [
       { key: "--label", label: "主文字", type: "color" },
       { key: "--label-2", label: "次文字", type: "color" },
       { key: "--accent", label: "强调色", type: "color", derived: true }
@@ -156,6 +157,199 @@
     } catch (e) { return {}; }
   }
 
+  /* ---------- 文案：在真机上直接改字 ---------- */
+  var textMode = false;
+  var textTimer = null;
+  var textObs = null;
+
+  function textStore() {
+    try {
+      var raw = localStorage.getItem(TEXT_STORE);
+      var o = raw ? JSON.parse(raw) : {};
+      return o && typeof o === "object" ? o : {};
+    } catch (e) { return {}; }
+  }
+  function saveTexts(o) {
+    try { localStorage.setItem(TEXT_STORE, JSON.stringify(o)); } catch (e) { /* 忽略 */ }
+  }
+  function textCount() { return Object.keys(textStore()).length; }
+
+  // 用「标签:同标签序号」拼路径，不掺 class，避免 active 之类一变就失效
+  function pathKey(el, root) {
+    var parts = [], node = el;
+    while (node && node !== root && node.parentElement) {
+      var idx = 0, sib = node;
+      while ((sib = sib.previousElementSibling)) idx++;
+      parts.unshift(node.tagName + ":" + idx);
+      node = node.parentElement;
+    }
+    return parts.join(">");
+  }
+
+  function elementAtPath(root, path) {
+    var parts = path.split(">");
+    var node = root;
+    for (var i = 0; i < parts.length; i++) {
+      var cut = parts[i].lastIndexOf(":");
+      var tag = parts[i].slice(0, cut);
+      var idx = Number(parts[i].slice(cut + 1));
+      if (!node || !node.children || !node.children[idx]) return null;
+      node = node.children[idx];
+      if (node.tagName !== tag) return null;
+    }
+    return node;
+  }
+
+  // 只认「里面只有一个纯文字节点」的元素，别去动带子元素的容器
+  function textNodeOf(el) {
+    if (!el || !el.childNodes) return null;
+    var found = null;
+    for (var i = 0; i < el.childNodes.length; i++) {
+      var n = el.childNodes[i];
+      if (n.nodeType === 3) {
+        if (n.nodeValue.trim()) { if (found) return null; found = n; }
+      } else {
+        return null;
+      }
+    }
+    return found;
+  }
+
+  function applyTextOverrides() {
+    var d = docOf();
+    if (!d) return;
+    var root = d.querySelector("#root");
+    if (!root) return;
+    var store = textStore();
+    Object.keys(store).forEach(function (key) {
+      var rec = store[key];
+      if (!rec) return;
+      var el = elementAtPath(root, key);
+      if (!el || el.isContentEditable) return;
+      var tn = textNodeOf(el);
+      if (!tn) return;
+      if (tn.nodeValue === rec.to) return;
+      if (tn.nodeValue !== rec.from) return;
+      tn.nodeValue = rec.to;
+    });
+  }
+
+  function initTextLayer() {
+    var d = docOf();
+    if (!d || !d.defaultView) return;
+    applyTextOverrides();
+    var Obs = d.defaultView.MutationObserver;
+    if (!Obs) return;
+    if (textObs) { try { textObs.disconnect(); } catch (e) { /* 老文档已死 */ } }
+    textObs = new Obs(function () {
+      clearTimeout(textTimer);
+      textTimer = setTimeout(applyTextOverrides, 80);
+    });
+    textObs.observe(d.body || d.documentElement, { childList: true, subtree: true, characterData: true });
+  }
+
+  function setTextMode(on) {
+    textMode = on;
+    var d = docOf();
+    if (d) {
+      var style = d.getElementById("dh-text-style");
+      if (on) {
+        if (!style) {
+          style = d.createElement("style");
+          style.id = "dh-text-style";
+          style.textContent =
+            "#root, #root * { cursor: text; }\n" +
+            "#root *:hover { outline: 1px dashed rgba(10,132,255,.6); outline-offset: 1px; }";
+          d.head.appendChild(style);
+        }
+        d.addEventListener("click", onTextClick, true);
+      } else {
+        if (style) style.remove();
+        d.removeEventListener("click", onTextClick, true);
+      }
+    }
+    buildPanel();
+    toast(on ? "点手机里任意一行文字就能改" : "已退出改字模式");
+  }
+
+  function onTextClick(ev) {
+    if (!textMode) return;
+    var d = docOf();
+    var node = null;
+    try {
+      var r = d.caretRangeFromPoint ? d.caretRangeFromPoint(ev.clientX, ev.clientY) : null;
+      node = r ? r.startContainer : null;
+    } catch (e) { node = null; }
+    var el = node ? (node.nodeType === 3 ? node.parentElement : node) : ev.target;
+    if (!el || el === d.body) return;
+    var tn = textNodeOf(el);
+    if (!tn) { toast("这一块不是单行文字，改不了"); ev.preventDefault(); ev.stopPropagation(); return; }
+    ev.preventDefault();
+    ev.stopPropagation();
+    startEdit(el, tn);
+  }
+
+  function startEdit(el, tn) {
+    var d = docOf();
+    var root = d.querySelector("#root");
+    var key = pathKey(el, root);
+    var from = tn.nodeValue;
+    el.setAttribute("contenteditable", "true");
+    el.focus();
+    try {
+      var r = d.createRange();
+      r.selectNodeContents(el);
+      var sel = d.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(r);
+    } catch (e) { /* 选不中就算了 */ }
+
+    function onBlur() { finish(true); }
+    function onKey(e) {
+      if (e.key === "Enter") { e.preventDefault(); el.blur(); }
+      else if (e.key === "Escape") { e.preventDefault(); el.textContent = from; el.blur(); }
+    }
+    function finish(commit) {
+      el.removeEventListener("blur", onBlur);
+      el.removeEventListener("keydown", onKey);
+      el.removeAttribute("contenteditable");
+      var to = (el.textContent || "").replace(/\s+/g, " ").trim();
+      el.textContent = from;           // 先交还给 App，再由覆盖层画成新文案
+      if (commit && to && to !== from) {
+        var store = textStore();
+        store[key] = { from: from, to: to };
+        saveTexts(store);
+        applyTextOverrides();
+        toast("已改成「" + to + "」");
+      } else {
+        applyTextOverrides();
+      }
+      buildPanel();
+    }
+    el.addEventListener("blur", onBlur);
+    el.addEventListener("keydown", onKey);
+  }
+
+  function exportTexts() {
+    var store = textStore();
+    var seen = {}, list = [];
+    Object.keys(store).forEach(function (k) {
+      var r = store[k];
+      if (!r || seen[r.from]) return;
+      seen[r.from] = 1;
+      list.push({ from: r.from, to: r.to });
+    });
+    if (!list.length) {
+      openSheet("还没有改过文案", "开着「改文字」，在手机里点一行字改一下，这里就会有内容。", "[]");
+      return;
+    }
+    openSheet(
+      "改过的文案（" + list.length + " 条）",
+      "把这个发我，或者照着改 minglun-mobile/src/app/App.jsx 里的同名文字，重新构建就永久生效。",
+      JSON.stringify(list, null, 2)
+    );
+  }
+
   /* ---------- 屏幕切换 ---------- */
   function clickDeep(selector, index) {
     var d = docOf();
@@ -206,6 +400,15 @@
   /* ---------- 面板 ---------- */
   function buildPanel() {
     var h = [];
+    h.push('<div class="sec"><h3>文案</h3>' +
+      '<div class="row"><span class="nm">改文字</span><div class="seg" data-seg="textmode">' +
+      '<button data-v="on" class="' + (textMode ? "on" : "") + '">开</button>' +
+      '<button data-v="off" class="' + (textMode ? "" : "on") + '">关</button></div></div>' +
+      '<div class="row"><span class="nm">已改</span><span class="val">' + textCount() + " 处</span></div>" +
+      '<div class="row"><button class="btn" data-op="textExport">导出文案</button>' +
+      '<button class="btn" data-op="textClear">清除</button></div>' +
+      '<p class="tip-line">开着的时候，手机里点任意一行字直接改；这时按钮点不动，改完记得关掉。</p>' +
+      "</div>");
     TOKENS.forEach(function (grp) {
       h.push('<div class="sec"><h3>' + grp.group + "</h3>");
       grp.items.forEach(function (it) {
@@ -228,8 +431,27 @@
       h.push("</div>");
     });
     h.push('<div class="hintbox">改完点右上角<b>导出 CSS</b>，会生成一段 <code>:root{…}</code>，' +
-      "贴回 <code>styles.css</code> 就是永久生效。改动只存在这台机器的浏览器里，不影响 App 安装包。</div>");
+      "贴回 <code>styles.css</code> 就是永久生效。改的文案点<b>导出文案</b>，发我就能写进源码。</div>");
     panel.innerHTML = h.join("");
+  }
+
+  function onPanelClick(ev) {
+    var btn = ev.target.closest ? ev.target.closest("button") : null;
+    if (!btn) return;
+    var op = btn.getAttribute("data-op");
+    if (op === "textExport") return exportTexts();
+    if (op === "textClear") {
+      saveTexts({});
+      applyTextOverrides();
+      buildPanel();
+      toast("已清除文案改动");
+      return;
+    }
+    var seg = btn.parentElement;
+    if (seg && seg.classList && seg.classList.contains("seg") &&
+        seg.getAttribute("data-seg") === "textmode") {
+      setTextMode(btn.getAttribute("data-v") === "on");
+    }
   }
 
   function normalizeHex(v) {
@@ -311,18 +533,18 @@
     return text;
   }
 
-  function openSheet() {
+  function openSheet(title, hint, text) {
     var mask = document.createElement("div");
     mask.className = "sheet-mask";
     mask.innerHTML =
-      '<div class="sheet"><h2>导出的令牌</h2>' +
-      "<p>把这段贴到 <code>minglun-mobile/src/app/styles.css</code> 的 <code>:root</code> 里（同名的直接替换）。</p>" +
+      '<div class="sheet"><h2>' + (title || "导出的令牌") + "</h2>" +
+      "<p>" + (hint || "") + "</p>" +
       '<textarea readonly></textarea>' +
       '<div class="acts"><button class="btn" data-x="close">关闭</button>' +
       '<button class="btn primary" data-x="copy">复制</button></div></div>';
     document.body.appendChild(mask);
     var ta = mask.querySelector("textarea");
-    ta.value = exportCSS();
+    ta.value = text != null ? text : exportCSS();
     ta.select();
     mask.addEventListener("click", function (ev) {
       var b = ev.target.closest ? ev.target.closest("[data-x]") : null;
@@ -339,6 +561,14 @@
       }
       mask.remove();
     });
+  }
+
+  function openTokenSheet() {
+    openSheet(
+      "导出的令牌",
+      "把这段贴到 <code>minglun-mobile/src/app/styles.css</code> 的 <code>:root</code> 里（同名的直接替换）。",
+      exportCSS()
+    );
   }
 
   /* ---------- 启动 ---------- */
@@ -372,7 +602,7 @@
           frame.src = "/index.html?t=" + Date.now();
         }
       } else if (act === "export") {
-        openSheet();
+        openTokenSheet();
       }
     });
   }
@@ -387,8 +617,10 @@
     });
     overrides = loadOverrides();
     applyAll();
+    initTextLayer();
     buildPanel();
     paintScreens();
+    if (textMode) setTextMode(true);
   }
 
   function appReady() {
@@ -465,6 +697,7 @@
     bindBar();
     panel.addEventListener("input", onPanelInput);
     panel.addEventListener("change", onPanelInput);
+    panel.addEventListener("click", onPanelClick);
     frame.addEventListener("load", function () { setTimeout(onFrameReady, 60); });
     window.addEventListener("resize", fit);
     fit();
@@ -479,6 +712,34 @@
     setTimeout(function () {
       if (!appReady()) showHelp("offline");
     }, 5000);
+
+    // 自查钩子
+    window.__preview = {
+      texts: textStore,
+      keyOf: function (sel) {
+        var d = docOf();
+        if (!d) return null;
+        var el = d.querySelector(sel);
+        return el ? pathKey(el, d.querySelector("#root")) : null;
+      },
+      textOf: function (sel) {
+        var d = docOf();
+        if (!d) return null;
+        var el = d.querySelector(sel);
+        return el ? el.textContent.trim() : null;
+      },
+      setText: function (key, from, to) {
+        var s = textStore();
+        s[key] = { from: from, to: to };
+        saveTexts(s);
+        applyTextOverrides();
+        buildPanel();
+        return Object.keys(s).length;
+      },
+      applyTexts: applyTextOverrides,
+      mode: function (on) { setTextMode(on); return textMode; },
+      exportTexts: exportTexts
+    };
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
